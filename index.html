@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>GISH | Galandi Ibrahim Study Hub</title>
+<meta name="description" content="Free UCE study notes, past papers, AI tutor and revision tools for Senior Four students in Uganda."/>
+<meta name="theme-color" content="#1a6b3c"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════
+   TOKENS & RESET
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#0f1923;--paper:#f7f4ee;--accent:#1a6b3c;--accent2:#145530;
+  --gold:#c9a84c;--muted:#6b7280;--card:#ffffff;--border:#e2ddd4;
+  --shadow:rgba(0,0,0,0.08);--radius:14px;
+  --tab-h:68px;--header-h:58px;
+}
+[data-theme="dark"]{
+  --ink:#e8e3da;--paper:#0f1410;--accent:#2dbd6e;--accent2:#25a55e;
+  --gold:#d4a843;--muted:#8a9299;--card:#1a2318;--border:#2a3528;
+  --shadow:rgba(0,0,0,0.35);
+}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--paper);color:var(--ink);
+  line-height:1.65;
+  display:flex;flex-direction:column;
+  transition:background .35s,color .35s;
+}
+
+/* ═══════════════════════════════════════
+   PAGE LOADER
+═══════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:999;
+  background:var(--accent);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .6s, visibility .6s;
+}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.loader-logo{font-family:'Playfair Display',serif;font-size:4rem;font-weight:900;color:#fff;letter-spacing:-2px;animation:pulse 1.2s ease-in-out infinite;}
+.loader-sub{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:rgba(255,255,255,.6);letter-spacing:.15em;margin-top:.5rem;}
+.loader-bar{width:160px;height:3px;background:rgba(255,255,255,.2);border-radius:999px;margin-top:2rem;overflow:hidden;}
+.loader-bar-inner{height:100%;background:#fff;border-radius:999px;animation:load-fill 1.8s ease forwards;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes load-fill{0%{width:0%}100%{width:100%}}
+
+/* ═══════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════ */
+.app-header{
+  position:sticky;top:0;z-index:100;
+  background:var(--card);border-bottom:1px solid var(--border);
+  height:var(--header-h);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1rem;
+  flex-shrink:0;
+  transition:background .35s,border-color .35s;
+}
+.app-header-logo{
+  font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;
+  color:var(--accent);letter-spacing:-0.5px;
+}
+.app-header-logo span{color:var(--gold);}
+.app-header-right{display:flex;align-items:center;gap:.5rem;}
+.icon-btn{
+  width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);
+  background:var(--card);color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  transition:background .2s,transform .2s;flex-shrink:0;
+}
+.icon-btn:hover{transform:scale(1.1);}
+
+/* ═══════════════════════════════════════
+   SCREEN CONTAINER
+═══════════════════════════════════════ */
+.screens{
+  flex:1;overflow:hidden;position:relative;
+}
+.screen{
+  position:absolute;inset:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.screen.active{
+  opacity:1;pointer-events:all;transform:translateY(0);
+}
+.screen::-webkit-scrollbar{width:3px;}
+.screen::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px;}
+
+/* ═══════════════════════════════════════
+   BOTTOM TAB BAR
+═══════════════════════════════════════ */
+.tab-bar{
+  flex-shrink:0;
+  background:var(--card);
+  border-top:1px solid var(--border);
+  display:flex;align-items:stretch;
+  height:calc(var(--tab-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  transition:background .35s,border-color .35s;
+}
+.tab-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;border:none;background:none;
+  color:var(--muted);transition:color .2s;padding:.5rem 0;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab-item.active{color:var(--accent);}
+.tab-icon{font-size:1.35rem;line-height:1;}
+.tab-label{font-size:.6rem;font-weight:600;letter-spacing:.04em;font-family:'JetBrains Mono',monospace;}
+.tab-dot{
+  width:4px;height:4px;border-radius:50%;background:var(--accent);
+  margin-top:1px;opacity:0;transition:opacity .2s;
+}
+.tab-item.active .tab-dot{opacity:1;}
+
+/* ═══════════════════════════════════════
+   SCREEN HEADERS (reusable)
+═══════════════════════════════════════ */
+.sh{margin-bottom:1.25rem;}
+.sh-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:.4rem;}
+.sh-title{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;line-height:1.1;letter-spacing:-.5px;}
+.sh-title em{font-style:italic;color:var(--accent);}
+.sh-sub{color:var(--muted);font-size:.88rem;margin-top:.4rem;}
+
+/* ═══════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════ */
+.home-hero{
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;color:#fff;
+  position:relative;overflow:hidden;
+}
+.home-hero::before{
+  content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;
+  border-radius:50%;background:rgba(255,255,255,.07);
+}
+.home-hero::after{
+  content:'';position:absolute;bottom:-20px;right:30px;width:80px;height:80px;
+  border-radius:50%;background:rgba(255,255,255,.05);
+}
+.home-hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.12em;opacity:.7;margin-bottom:.5rem;display:block;}
+.home-hero-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:900;line-height:1.1;margin-bottom:.4rem;}
+.home-hero-title em{font-style:italic;opacity:.85;}
+.home-hero-sub{font-size:.83rem;opacity:.75;line-height:1.5;}
+.home-stats{display:flex;gap:.75rem;margin-top:1.1rem;flex-wrap:wrap;}
+.home-stat{background:rgba(255,255,255,.15);border-radius:10px;padding:.5rem .85rem;text-align:center;}
+.home-stat-num{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;display:block;line-height:1;}
+.home-stat-label{font-size:.6rem;opacity:.75;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;margin-top:2px;display:block;}
+
+.countdown-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1rem 1.25rem;margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+}
+.cd-label{font-family:'JetBrains Mono',monospace;font-size:.63rem;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;}
+.cd-units{display:flex;gap:.6rem;align-items:center;}
+.cd-unit{display:flex;flex-direction:column;align-items:center;min-width:36px;}
+.cd-num{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;line-height:1;color:var(--ink);}
+.cd-unit-label{font-size:.55rem;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;margin-top:1px;}
+.cd-sep{font-size:1.1rem;color:var(--gold);font-weight:700;margin-bottom:.6rem;}
+
+.streak-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1rem 1.25rem;margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.streak-flame{font-size:1.5rem;animation:flicker 1.5s ease-in-out infinite alternate;}
+@keyframes flicker{from{transform:scale(1)}to{transform:scale(1.15)}}
+.streak-info .streak-count{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--gold);line-height:1;}
+.streak-info .streak-label{font-size:.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.streak-days{display:flex;gap:.3rem;margin-left:auto;}
+.streak-dot{width:9px;height:9px;border-radius:50%;background:var(--border);}
+.streak-dot.active{background:var(--gold);}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.2rem;}
+.quick-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1rem;cursor:pointer;transition:transform .15s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.quick-card:active{transform:scale(.97);}
+.quick-card-icon{font-size:1.5rem;margin-bottom:.5rem;}
+.quick-card-title{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700;margin-bottom:.2rem;}
+.quick-card-desc{font-size:.73rem;color:var(--muted);line-height:1.4;}
+
+/* ═══════════════════════════════════════
+   NOTES SCREEN
+═══════════════════════════════════════ */
+.chip-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.chip{
+  padding:.3rem .9rem;border-radius:999px;font-size:.75rem;font-weight:600;
+  border:1.5px solid var(--border);background:transparent;color:var(--muted);
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.chip.active,.chip:active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+.avail-notice{
+  background:rgba(26,107,60,.07);border:1px solid rgba(26,107,60,.2);
+  border-radius:10px;padding:.75rem 1rem;font-size:.78rem;color:var(--ink);
+  margin-bottom:1rem;line-height:1.5;
+}
+[data-theme="dark"] .avail-notice{background:rgba(45,189,110,.07);border-color:rgba(45,189,110,.2);}
+
+.notes-subjects{}
+.nsb{margin-bottom:1.25rem;}
+.nsb-header{
+  display:flex;align-items:center;gap:.6rem;
+  font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;
+  margin-bottom:.6rem;
+}
+.nsb-icon{font-size:1.1rem;}
+.note-cards{display:flex;flex-direction:column;gap:.6rem;}
+.note-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:1rem;
+}
+.note-card.hidden{display:none;}
+.note-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.note-badge{font-size:.65rem;font-weight:600;padding:.2rem .6rem;border-radius:6px;font-family:'JetBrains Mono',monospace;}
+.badge-notes{background:rgba(26,107,60,.1);color:var(--accent);}
+.badge-paper{background:rgba(201,168,76,.1);color:var(--gold);}
+.badge-coming{background:var(--border);color:var(--muted);}
+.badge-live{background:rgba(34,197,94,.1);color:#166534;}
+[data-theme="dark"] .badge-live{color:#4ade80;}
+.note-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:.75rem;}
+.note-actions{display:flex;gap:.5rem;}
+.btn-note-open,.btn-note-dl{
+  flex:1;padding:.5rem;border-radius:8px;font-size:.78rem;font-weight:600;
+  text-align:center;text-decoration:none;border:1.5px solid var(--accent);
+  color:var(--accent);background:transparent;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.btn-note-open:not(.disabled):hover{background:var(--accent);color:#fff;}
+.btn-note-dl{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-note-dl.disabled,.btn-note-open.disabled{
+  border-color:var(--border);color:var(--muted);background:transparent;
+  pointer-events:none;opacity:.6;cursor:default;
+}
+
+/* ═══════════════════════════════════════
+   QUIZ SCREEN
+═══════════════════════════════════════ */
+.quiz-subject-select{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.qs-btn{padding:.35rem .9rem;border-radius:999px;font-size:.78rem;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.qs-btn.active,.qs-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+.quiz-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;
+}
+.quiz-progress-wrap{margin-bottom:1.2rem;}
+.quiz-progress-bar{height:5px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:.4rem;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width .4s;}
+.quiz-q-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.08em;}
+.quiz-question{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;line-height:1.4;margin-bottom:1.2rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.6rem;}
+.quiz-opt{
+  padding:.8rem 1rem;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--paper);color:var(--ink);font-size:.88rem;font-weight:500;
+  cursor:pointer;text-align:left;transition:all .2s;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent);background:rgba(26,107,60,.06);}
+.quiz-opt.correct{border-color:#22c55e;background:rgba(34,197,94,.1);color:#166534;}
+.quiz-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.08);color:#991b1b;}
+[data-theme="dark"] .quiz-opt.correct{color:#4ade80;}
+[data-theme="dark"] .quiz-opt.wrong{color:#f87171;}
+.quiz-feedback{margin-top:1rem;padding:.9rem 1rem;border-radius:10px;font-size:.83rem;line-height:1.55;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct-fb{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--ink);}
+.quiz-feedback.wrong-fb{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:var(--ink);}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem;}
+.quiz-result{text-align:center;padding:1.5rem;}
+.quiz-score{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--accent);}
+.quiz-score-label{color:var(--muted);font-size:.88rem;margin-top:.3rem;}
+.quiz-grade{margin:1rem 0;font-size:1.1rem;font-weight:600;}
+
+.badge-showcase{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;}
+.badge-showcase-title{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700;margin-bottom:.75rem;}
+.badges-row{display:flex;gap:.5rem;flex-wrap:wrap;}
+.badge-item{
+  display:flex;flex-direction:column;align-items:center;gap:.25rem;
+  padding:.5rem .6rem;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--paper);opacity:.4;transition:all .3s;min-width:56px;
+}
+.badge-item.earned{opacity:1;border-color:var(--gold);background:rgba(201,168,76,.08);animation:badge-pop .4s ease;}
+@keyframes badge-pop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.badge-icon{font-size:1.3rem;}
+.badge-label{font-size:.58rem;color:var(--muted);text-align:center;font-family:'JetBrains Mono',monospace;line-height:1.2;}
+
+.leaderboard-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;}
+.leaderboard-title{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700;margin-bottom:.75rem;}
+.leaderboard-list{display:flex;flex-direction:column;gap:.4rem;}
+.lb-row{display:flex;align-items:center;gap:.75rem;padding:.55rem .75rem;border-radius:10px;background:var(--paper);border:1px solid var(--border);}
+.lb-rank{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;color:var(--muted);width:20px;text-align:center;}
+.lb-rank.gold{color:#f59e0b;}
+.lb-rank.silver{color:#9ca3af;}
+.lb-rank.bronze{color:#b45309;}
+.lb-subj{flex:1;font-size:.83rem;font-weight:500;}
+.lb-score{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;}
+.lb-pct{font-size:.7rem;color:var(--muted);}
+.lb-empty{font-size:.82rem;color:var(--muted);font-style:italic;text-align:center;padding:.75rem;}
+
+/* ═══════════════════════════════════════
+   TOOLS SCREEN (Formulas, Glossary,
+   Checklist, Timetable, Essays, Tips)
+═══════════════════════════════════════ */
+.tools-nav{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.25rem;}
+.tool-nav-item{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:.9rem;display:flex;align-items:center;gap:.7rem;cursor:pointer;
+  transition:transform .15s,border-color .2s;-webkit-tap-highlight-color:transparent;
+}
+.tool-nav-item:active{transform:scale(.96);}
+.tool-nav-item.active-tool{border-color:var(--accent);background:rgba(26,107,60,.05);}
+[data-theme="dark"] .tool-nav-item.active-tool{background:rgba(45,189,110,.07);}
+.tool-nav-icon{font-size:1.3rem;flex-shrink:0;}
+.tool-nav-text{}
+.tool-nav-name{font-weight:600;font-size:.88rem;}
+.tool-nav-desc{font-size:.7rem;color:var(--muted);}
+
+.tool-panel{display:none;}
+.tool-panel.active-tool{display:block;}
+
+/* Formula */
+.formula-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.formula-tab{padding:.3rem .9rem;border-radius:999px;font-size:.78rem;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.formula-tab.active,.formula-tab:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.formula-panel{display:none;}
+.formula-panel.show{display:block;}
+.formula-grid{display:flex;flex-direction:column;gap:.6rem;}
+.formula-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;transition:transform .15s;}
+.formula-card:active{transform:scale(.98);}
+.formula-cat{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin-bottom:.35rem;}
+.formula-eq{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:600;color:var(--accent);margin-bottom:.3rem;line-height:1.4;}
+.formula-name{font-size:.78rem;color:var(--muted);}
+
+/* Glossary */
+.glossary-search{width:100%;padding:.7rem 1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--paper);color:var(--ink);font-size:.88rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;margin-bottom:.75rem;}
+.glossary-search:focus{border-color:var(--accent);}
+.glossary-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;}
+.glossary-tab{padding:.3rem .75rem;border-radius:999px;font-size:.73rem;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.glossary-tab.active,.glossary-tab:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.glossary-grid{display:flex;flex-direction:column;gap:.6rem;}
+.glossary-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;}
+.glossary-card.hidden{display:none;}
+.glossary-subject{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin-bottom:.3rem;}
+.glossary-term{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;margin-bottom:.3rem;color:var(--ink);}
+.glossary-def{font-size:.8rem;color:var(--muted);line-height:1.5;}
+
+/* Checklist */
+.checklist-subject-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem;}
+.checklist-tab{padding:.3rem .75rem;border-radius:999px;font-size:.73rem;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.checklist-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.checklist-progress-wrap{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+.checklist-progress-bar{flex:1;height:7px;background:var(--border);border-radius:999px;overflow:hidden;}
+.checklist-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width .4s;}
+.checklist-pct{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);white-space:nowrap;}
+.checklist-topics{display:flex;flex-direction:column;gap:.5rem;}
+.checklist-item{display:flex;align-items:center;gap:.85rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;cursor:pointer;transition:border-color .2s,background .2s;}
+.checklist-item:hover{border-color:var(--accent);}
+.checklist-item.done{background:rgba(26,107,60,.07);border-color:rgba(26,107,60,.25);}
+[data-theme="dark"] .checklist-item.done{background:rgba(45,189,110,.08);}
+.checklist-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:.75rem;}
+.checklist-item.done .checklist-box{background:var(--accent);border-color:var(--accent);color:#fff;}
+.checklist-topic-name{font-size:.85rem;font-weight:500;}
+
+/* Timetable */
+.tt-builder{display:flex;flex-direction:column;gap:1rem;}
+.tt-builder h4{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;}
+.tt-subjects-check{display:flex;flex-wrap:wrap;gap:.4rem;}
+.tt-check-label{
+  display:flex;align-items:center;gap:.4rem;padding:.4rem .85rem;
+  border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border);color:var(--muted);transition:all .2s;
+  user-select:none;
+}
+.tt-check-label input{display:none;}
+.tt-check-label.selected{background:var(--accent);color:#fff;border-color:var(--accent);}
+.tt-options{display:flex;gap:.75rem;flex-wrap:wrap;}
+.tt-select{
+  flex:1;min-width:140px;padding:.65rem .9rem;border-radius:10px;
+  border:1.5px solid var(--border);background:var(--paper);color:var(--ink);
+  font-size:.85rem;font-family:'Inter',sans-serif;outline:none;cursor:pointer;
+}
+.tt-select:focus{border-color:var(--accent);}
+.tt-output{display:none;margin-top:.5rem;overflow-x:auto;}
+.tt-output.show{display:block;}
+.tt-table{width:100%;border-collapse:collapse;font-size:.75rem;}
+.tt-table th,.tt-table td{border:1px solid var(--border);padding:.5rem .6rem;text-align:center;background:var(--card);}
+.tt-table th{background:var(--accent);color:#fff;font-weight:600;}
+.tt-table tr:nth-child(even) td{background:var(--paper);}
+
+/* Essays */
+.essays-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;}
+.essay-tab{padding:.3rem .8rem;border-radius:999px;font-size:.75rem;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.essay-tab.active,.essay-tab:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.essays-grid{display:flex;flex-direction:column;gap:.75rem;}
+.essay-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1rem;cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.essay-card:active{transform:scale(.98);}
+.essay-subj{font-family:'JetBrains Mono',monospace;font-size:.63rem;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin-bottom:.3rem;}
+.essay-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:.5rem;color:var(--ink);}
+.essay-meta{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.essay-tag{font-size:.65rem;padding:.2rem .6rem;border-radius:6px;background:rgba(26,107,60,.08);color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:600;}
+.essay-preview{font-size:.8rem;color:var(--muted);line-height:1.5;}
+
+/* Tips */
+.tips-list{display:flex;flex-direction:column;gap:.7rem;}
+.tip-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;gap:.85rem;}
+.tip-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:600;color:var(--gold);background:rgba(201,168,76,.12);padding:.25rem .45rem;border-radius:6px;flex-shrink:0;height:fit-content;margin-top:2px;}
+.tip-title{font-weight:600;font-size:.9rem;margin-bottom:.3rem;}
+.tip-body{font-size:.8rem;color:var(--muted);line-height:1.5;}
+
+/* Resources */
+.resources-grid{display:flex;flex-direction:column;gap:.6rem;}
+.resource-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;display:flex;align-items:flex-start;gap:.85rem;}
+.res-icon{font-size:1.5rem;flex-shrink:0;margin-top:.1rem;}
+.res-title{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;margin-bottom:.25rem;}
+.res-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+/* ═══════════════════════════════════════
+   ASK GALANDI SCREEN
+═══════════════════════════════════════ */
+.galandi-screen{
+  display:flex;flex-direction:column;height:100%;padding:0!important;
+}
+.galandi-chat-header{
+  padding:1rem 1.1rem;background:var(--accent);
+  display:flex;align-items:center;gap:.85rem;flex-shrink:0;
+}
+.galandi-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:#fff;flex-shrink:0;}
+.galandi-header-text h4{color:#fff;font-weight:700;font-size:.92rem;font-family:'Playfair Display',serif;}
+.galandi-header-text p{color:rgba(255,255,255,.65);font-size:.7rem;}
+.galandi-status{width:7px;height:7px;border-radius:50%;background:#4ade80;margin-left:auto;box-shadow:0 0 6px #4ade80;animation:blink 2s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.galandi-messages{
+  flex:1;overflow-y:auto;padding:1rem;
+  display:flex;flex-direction:column;gap:.85rem;
+  -webkit-overflow-scrolling:touch;
+}
+.galandi-messages::-webkit-scrollbar{width:3px;}
+.galandi-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px;}
+.galandi-msg{max-width:85%;padding:.75rem 1rem;border-radius:12px;font-size:.85rem;line-height:1.6;}
+.galandi-msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px;}
+.galandi-msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--border);color:var(--ink);border-bottom-left-radius:4px;}
+.galandi-msg.bot.thinking{color:var(--muted);font-style:italic;}
+.galandi-suggestions{display:flex;gap:.4rem;flex-wrap:wrap;padding:.6rem 1rem;border-top:1px solid var(--border);flex-shrink:0;}
+.galandi-sug{font-size:.72rem;padding:.28rem .7rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.galandi-sug:hover{border-color:var(--accent);color:var(--accent);}
+.galandi-input-row{display:flex;gap:.6rem;padding:.75rem 1rem;border-top:1px solid var(--border);flex-shrink:0;padding-bottom:calc(.75rem + env(safe-area-inset-bottom));}
+.galandi-input{flex:1;padding:.65rem .9rem;border-radius:10px;border:1.5px solid var(--border);background:var(--paper);color:var(--ink);font-size:.88rem;font-family:'Inter',sans-serif;transition:border-color .2s,background .35s;outline:none;}
+.galandi-input:focus{border-color:var(--accent);}
+.galandi-send{padding:.65rem 1rem;background:var(--accent);color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:.95rem;transition:background .2s;}
+.galandi-send:hover{background:var(--accent2);}
+
+/* ═══════════════════════════════════════
+   MORE SCREEN (Donate, Contact, About)
+═══════════════════════════════════════ */
+.donate-card{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;color:#fff;
+}
+.donate-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;margin-bottom:.4rem;}
+.donate-card p{font-size:.83rem;opacity:.8;line-height:1.5;margin-bottom:1.1rem;}
+.donate-btns{display:flex;flex-direction:column;gap:.6rem;}
+.btn-gold{
+  background:var(--gold);color:#0f1923;padding:.75rem 1.2rem;
+  border-radius:999px;font-size:.9rem;font-weight:700;
+  text-decoration:none;text-align:center;display:block;
+  border:none;cursor:pointer;transition:opacity .2s;
+}
+.btn-gold:hover{opacity:.9;}
+.btn-outline-white{
+  background:transparent;color:#fff;padding:.7rem 1.2rem;
+  border-radius:999px;font-size:.88rem;font-weight:600;
+  text-decoration:none;text-align:center;display:block;
+  border:1.5px solid rgba(255,255,255,.4);transition:border-color .2s;
+}
+.btn-outline-white:hover{border-color:#fff;}
+.donate-note{font-size:.75rem;opacity:.65;text-align:center;margin-top:.75rem;}
+
+.contact-cards{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.2rem;}
+.contact-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:.9rem 1rem;display:flex;align-items:center;gap:.85rem;
+}
+.contact-icon{font-size:1.3rem;flex-shrink:0;}
+.contact-label{font-size:.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;}
+.contact-value{font-size:.88rem;font-weight:500;text-decoration:none;color:var(--ink);}
+a.contact-value:hover{color:var(--accent);}
+
+.about-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;}
+.about-box h3{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;margin-bottom:.75rem;}
+.about-box p{font-size:.83rem;color:var(--muted);line-height:1.6;margin-bottom:.75rem;}
+.about-box p:last-child{margin-bottom:0;}
+
+.footer-note{text-align:center;font-size:.72rem;color:var(--muted);margin-top:1.5rem;line-height:1.7;padding-bottom:.5rem;}
+
+/* ═══════════════════════════════════════
+   ESSAY MODAL
+═══════════════════════════════════════ */
+.essay-modal{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.essay-modal.open{opacity:1;pointer-events:all;}
+.essay-modal-box{
+  background:var(--card);border-radius:20px 20px 0 0;
+  width:100%;max-width:640px;max-height:88vh;
+  display:flex;flex-direction:column;
+  transform:translateY(30px);transition:transform .25s;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.essay-modal.open .essay-modal-box{transform:translateY(0);}
+.essay-modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:.75rem auto;}
+.essay-modal-close{
+  position:absolute;top:1rem;right:1rem;
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
+  background:var(--card);color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;
+}
+.essay-modal-subject{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;padding:0 1.25rem;margin-bottom:.3rem;}
+.essay-modal-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;padding:0 1.25rem;margin-bottom:.75rem;line-height:1.25;}
+.essay-modal-body{
+  overflow-y:auto;padding:0 1.25rem 1.5rem;
+  font-size:.85rem;line-height:1.7;color:var(--ink);flex:1;
+}
+.essay-modal-body p{margin-bottom:.85rem;}
+.examiner-note{margin-top:1.25rem;padding:.9rem 1rem;background:rgba(26,107,60,.07);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;font-size:.8rem;line-height:1.55;color:var(--ink);}
+[data-theme="dark"] .examiner-note{background:rgba(45,189,110,.07);}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn-primary{
+  background:var(--accent);color:#fff;padding:.75rem 1.5rem;
+  border-radius:999px;font-size:.9rem;font-weight:600;
+  text-decoration:none;transition:background .2s;border:none;cursor:pointer;
+  display:inline-block;
+}
+.btn-primary:hover{background:var(--accent2);}
+.btn-outline{
+  background:transparent;color:var(--ink);padding:.7rem 1.5rem;
+  border-radius:999px;font-size:.88rem;font-weight:600;
+  text-decoration:none;border:1.5px solid var(--border);
+  transition:border-color .2s,color .2s;display:inline-block;cursor:pointer;
+}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ═══════════════════════════════════════
+   TICKER
+═══════════════════════════════════════ */
+.ticker-wrap{overflow:hidden;background:var(--accent);color:#fff;padding:.5rem 0;white-space:nowrap;flex-shrink:0;}
+.ticker-inner{display:inline-flex;animation:ticker 30s linear infinite;}
+.ticker-item{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.08em;padding:0 1.5rem;}
+.ticker-item::after{content:'✦';margin-left:1.5rem;color:var(--gold);}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ═══════════════════════════════════════
+   WHATSAPP BUBBLE
+═══════════════════════════════════════ */
+.wa-bubble{
+  position:fixed;bottom:calc(var(--tab-h) + .75rem + env(safe-area-inset-bottom));
+  right:1rem;z-index:50;
+  width:48px;height:48px;border-radius:50%;
+  background:#25d366;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;text-decoration:none;
+  box-shadow:0 4px 14px rgba(37,211,102,.45);
+  transition:transform .2s;
+}
+.wa-bubble:hover{transform:scale(1.1);}
+
+/* ═══════════════════════════════════════
+   FONT SIZE
+═══════════════════════════════════════ */
+.text-sm{font-size:93%;}
+.text-md{font-size:100%;}
+.text-lg{font-size:107%;}
+.text-xl{font-size:115%;}
+
+/* ═══════════════════════════════════════
+   WHAT'S NEW BANNER
+═══════════════════════════════════════ */
+.whats-new{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);margin-bottom:1.2rem;overflow:hidden;
+}
+.whats-new-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1.1rem;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.whats-new-title{
+  display:flex;align-items:center;gap:.6rem;
+  font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;
+}
+.whats-new-badge{
+  background:var(--accent);color:#fff;font-size:.6rem;font-weight:700;
+  padding:.15rem .5rem;border-radius:999px;font-family:'JetBrains Mono',monospace;
+  letter-spacing:.05em;
+}
+.whats-new-toggle{color:var(--muted);font-size:.85rem;transition:transform .25s;}
+.whats-new.open .whats-new-toggle{transform:rotate(180deg);}
+.whats-new-body{
+  max-height:0;overflow:hidden;transition:max-height .35s ease;
+}
+.whats-new.open .whats-new-body{max-height:600px;}
+.whats-new-list{padding:0 1.1rem 1rem;display:flex;flex-direction:column;gap:.55rem;}
+.wn-item{
+  display:flex;align-items:flex-start;gap:.75rem;
+  padding:.65rem .85rem;border-radius:10px;
+  background:var(--paper);border:1px solid var(--border);
+}
+.wn-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem;
+}
+.wn-dot.green{background:#22c55e;}
+.wn-dot.gold{background:var(--gold);}
+.wn-dot.blue{background:#3b82f6;}
+.wn-label{font-size:.62rem;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem;}
+.wn-text{font-size:.82rem;font-weight:500;color:var(--ink);}
+
+@media(prefers-reduced-motion:reduce){
+  .ticker-inner{animation:none;}
+  *{transition:none!important;animation:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">GISH</div>
+  <div class="loader-sub">Galandi Ibrahim Study Hub</div>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+</div>
+
+<!-- APP HEADER -->
+<header class="app-header">
+  <div class="app-header-logo">G<span>I</span>SH</div>
+  <div class="app-header-right">
+    <button class="icon-btn" id="fontSizeBtn" title="Adjust text size" onclick="cycleFontSize()">𝐀</button>
+    <button class="icon-btn" id="themeToggle" title="Toggle dark mode">🌙</button>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker-inner">
+    <span class="ticker-item">Biology</span><span class="ticker-item">Chemistry</span>
+    <span class="ticker-item">Physics</span><span class="ticker-item">Mathematics</span>
+    <span class="ticker-item">English</span><span class="ticker-item">Geography</span>
+    <span class="ticker-item">History</span><span class="ticker-item">ICT</span>
+    <span class="ticker-item">CRE</span><span class="ticker-item">IRE</span>
+    <span class="ticker-item">Exam Tips</span><span class="ticker-item">Past Papers</span>
+    <span class="ticker-item">Biology</span><span class="ticker-item">Chemistry</span>
+    <span class="ticker-item">Physics</span><span class="ticker-item">Mathematics</span>
+    <span class="ticker-item">English</span><span class="ticker-item">Geography</span>
+    <span class="ticker-item">History</span><span class="ticker-item">ICT</span>
+    <span class="ticker-item">CRE</span><span class="ticker-item">IRE</span>
+    <span class="ticker-item">Exam Tips</span><span class="ticker-item">Past Papers</span>
+  </div>
+</div>
+
+<!-- SCREENS -->
+<div class="screens">
+
+  <!-- ── HOME ── -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <span class="home-hero-eyebrow">Senior Four · UCE · Uganda</span>
+      <div class="home-hero-title">Your Gateway to<br/><em>Academic Excellence</em></div>
+      <div class="home-hero-sub">Notes, quizzes, formulas & AI tutoring — crafted by Galandi Ibrahim, free for every student.</div>
+      <div class="home-stats">
+        <div class="home-stat"><span class="home-stat-num">10</span><span class="home-stat-label">Subjects</span></div>
+        <div class="home-stat"><span class="home-stat-num">100+</span><span class="home-stat-label">Notes</span></div>
+        <div class="home-stat"><span class="home-stat-num">AI</span><span class="home-stat-label">Tutor</span></div>
+        <div class="home-stat"><span class="home-stat-num">Free</span><span class="home-stat-label">Always</span></div>
+      </div>
+    </div>
+
+    <div class="countdown-card">
+      <span class="cd-label">UCE 2026</span>
+      <div class="cd-units" id="countdownStrip">
+        <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-unit-label">Days</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-hours">--</span><span class="cd-unit-label">Hrs</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-mins">--</span><span class="cd-unit-label">Min</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-secs">--</span><span class="cd-unit-label">Sec</span></div>
+      </div>
+    </div>
+
+    <div class="streak-card">
+      <span class="streak-flame">🔥</span>
+      <div class="streak-info">
+        <div class="streak-count" id="streakCount">0</div>
+        <div class="streak-label">Day Streak</div>
+      </div>
+      <div class="streak-days" id="streakDots"></div>
+    </div>
+
+    <!-- WHAT'S NEW -->
+    <div class="whats-new open" id="whatsNew">
+      <div class="whats-new-header" onclick="toggleWhatsNew()">
+        <div class="whats-new-title">🆕 What's New <span class="whats-new-badge">UPDATED</span></div>
+        <span class="whats-new-toggle">▾</span>
+      </div>
+      <div class="whats-new-body">
+        <div class="whats-new-list">
+          <div class="wn-item"><div class="wn-dot green"></div><div><div class="wn-label">New · June 2026</div><div class="wn-text">🧠 30 quiz questions per subject — Biology, Chemistry, Physics, Maths, English & IRE fully expanded</div></div></div>
+          <div class="wn-item"><div class="wn-dot green"></div><div><div class="wn-label">New · June 2026</div><div class="wn-text">📐 Formula sheets expanded — Biology, English, ICT & Geography formulas added</div></div></div>
+          <div class="wn-item"><div class="wn-dot gold"></div><div><div class="wn-label">New · June 2026</div><div class="wn-text">🆕 What's New section added to the Home screen so you never miss updates</div></div></div>
+          <div class="wn-item"><div class="wn-dot blue"></div><div><div class="wn-label">Coming Soon</div><div class="wn-text">📄 Full PDF notes for Chemistry, Physics, Mathematics & ICT — being prepared now</div></div></div>
+          <div class="wn-item"><div class="wn-dot blue"></div><div><div class="wn-label">Coming Soon</div><div class="wn-text">🔍 Global search across all notes, glossary and essays</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <div class="quick-card" onclick="switchTab('notes')">
+        <div class="quick-card-icon">📚</div>
+        <div class="quick-card-title">Notes & Papers</div>
+        <div class="quick-card-desc">Study notes & past papers by subject</div>
+      </div>
+      <div class="quick-card" onclick="switchTab('quiz')">
+        <div class="quick-card-icon">🧠</div>
+        <div class="quick-card-title">Quiz Engine</div>
+        <div class="quick-card-desc">Test yourself with instant feedback</div>
+      </div>
+      <div class="quick-card" onclick="switchTab('galandi')">
+        <div class="quick-card-icon">💬</div>
+        <div class="quick-card-title">Ask Galandi</div>
+        <div class="quick-card-desc">AI tutor for any UCE question</div>
+      </div>
+      <div class="quick-card" onclick="switchTab('tools')">
+        <div class="quick-card-icon">🛠️</div>
+        <div class="quick-card-title">Study Tools</div>
+        <div class="quick-card-desc">Formulas, glossary, checklist & more</div>
+      </div>
+    </div>
+
+    <div class="resources-grid">
+      <div class="resource-card"><div class="res-icon">📝</div><div><div class="res-title">Revision Sheets</div><div class="res-desc">Condensed topic summaries perfect for last-minute review.</div></div></div>
+      <div class="resource-card"><div class="res-icon">📋</div><div><div class="res-title">Past Paper Questions</div><div class="res-desc">Curated past papers organised by topic, with model answers.</div></div></div>
+      <div class="resource-card"><div class="res-icon">🧪</div><div><div class="res-title">Practical Guides</div><div class="res-desc">Step-by-step Biology, Chemistry and Physics practicals.</div></div></div>
+      <div class="resource-card"><div class="res-icon">✅</div><div><div class="res-title">Self-Assessment Quizzes</div><div class="res-desc">Test topic by topic and identify weak areas to focus on.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ── NOTES ── -->
+  <div class="screen" id="screen-notes">
+    <div class="sh">
+      <span class="sh-eyebrow">Study Materials</span>
+      <div class="sh-title">Notes &amp; <em>Past Papers</em></div>
+      <div class="sh-sub">Download study notes and past papers by subject.</div>
+    </div>
+    <div class="chip-row">
+      <button class="chip active" data-nfilter="all" onclick="setNoteFilter(this,'all')">📂 All</button>
+      <button class="chip" data-nfilter="notes" onclick="setNoteFilter(this,'notes')">📝 Notes</button>
+      <button class="chip" data-nfilter="paper" onclick="setNoteFilter(this,'paper')">📋 Papers</button>
+    </div>
+    <div class="avail-notice">
+      <strong>Available now:</strong> Biology, Geography, English &amp; History Past Papers · More added regularly 🕐
+    </div>
+    <div class="notes-subjects" id="notesGrid">
+      <!-- BIOLOGY -->
+      <div class="nsb" data-ncat="biology">
+        <div class="nsb-header"><span class="nsb-icon">🧬</span><span class="nsb-name">Biology</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Cell biology, genetics, ecology, reproduction and all UCE Biology topics.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-live">✅ Available</span></div><div class="note-desc">UCE Biology past papers with marking schemes and model answers.</div><div class="note-actions"><a class="btn-note-open" href="biology-papers.pdf" target="_blank">Open PDF</a><a class="btn-note-dl" href="biology-papers.pdf" download>⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- CHEMISTRY -->
+      <div class="nsb" data-ncat="chemistry">
+        <div class="nsb-header"><span class="nsb-icon">⚗️</span><span class="nsb-name">Chemistry</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Atomic structure, bonding, acids, organic chemistry and industrial chemistry.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">UCE Chemistry past papers with detailed solutions.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- PHYSICS -->
+      <div class="nsb" data-ncat="physics">
+        <div class="nsb-header"><span class="nsb-icon">⚡</span><span class="nsb-name">Physics</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Forces, energy, electricity, waves, light and all UCE Physics topics.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">UCE Physics past papers with worked solutions.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- MATHEMATICS -->
+      <div class="nsb" data-ncat="mathematics">
+        <div class="nsb-header"><span class="nsb-icon">📐</span><span class="nsb-name">Mathematics</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Algebra, geometry, trigonometry, statistics and all UCE Mathematics topics.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">UCE Mathematics past papers with full working solutions.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- ENGLISH -->
+      <div class="nsb" data-ncat="english">
+        <div class="nsb-header"><span class="nsb-icon">📖</span><span class="nsb-name">English</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Grammar, essay writing, comprehension, oral skills and literary devices.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-live">✅ Available</span></div><div class="note-desc">UCE English language and literature past papers with model answers.</div><div class="note-actions"><a class="btn-note-open" href="english-papers.pdf" target="_blank">Open PDF</a><a class="btn-note-dl" href="english-papers.pdf" download>⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- GEOGRAPHY -->
+      <div class="nsb" data-ncat="geography">
+        <div class="nsb-header"><span class="nsb-icon">🌍</span><span class="nsb-name">Geography</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Physical and human geography, map reading, East Africa and world geography.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-live">✅ Available</span></div><div class="note-desc">UCE Geography past papers with mark schemes and model answers.</div><div class="note-actions"><a class="btn-note-open" href="geography-papers.pdf" target="_blank">Open PDF</a><a class="btn-note-dl" href="geography-papers.pdf" download>⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- HISTORY -->
+      <div class="nsb" data-ncat="history">
+        <div class="nsb-header"><span class="nsb-icon">📜</span><span class="nsb-name">History</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Pre-colonial Africa, colonialism, independence movements and post-independence history.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-live">✅ Available</span></div><div class="note-desc">UCE History past papers with essay questions and model answers.</div><div class="note-actions"><a class="btn-note-open" href="history-papers.pdf" target="_blank">Open PDF</a><a class="btn-note-dl" href="history-papers.pdf" download>⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- ICT -->
+      <div class="nsb" data-ncat="ict">
+        <div class="nsb-header"><span class="nsb-icon">💻</span><span class="nsb-name">ICT</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Hardware, software, networking, databases, programming and digital safety.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">UCE ICT past papers with answers.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- IRE -->
+      <div class="nsb" data-ncat="ire">
+        <div class="nsb-header"><span class="nsb-icon">☪️</span><span class="nsb-name">IRE</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Islamic teachings, Quran, Hadith, pillars of Islam and Islamic history.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">UCE IRE past papers with essay questions and model answers.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+        </div>
+      </div>
+      <!-- CRE -->
+      <div class="nsb" data-ncat="cre">
+        <div class="nsb-header"><span class="nsb-icon">✝️</span><span class="nsb-name">CRE</span></div>
+        <div class="note-cards">
+          <div class="note-card" data-ntype="notes"><div class="note-meta"><span class="note-badge badge-notes">📝 Study Notes</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">Old &amp; New Testament, life of Jesus, early Church and Christian ethics.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+          <div class="note-card" data-ntype="paper"><div class="note-meta"><span class="note-badge badge-paper">📋 Past Papers</span><span class="note-badge badge-coming">Coming Soon</span></div><div class="note-desc">UCE CRE past papers with essay questions and scripture references.</div><div class="note-actions"><a class="btn-note-open disabled" href="#">Open PDF</a><a class="btn-note-dl disabled" href="#">⬇ Download</a></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div class="screen" id="screen-quiz">
+    <div class="sh">
+      <span class="sh-eyebrow">Test Yourself</span>
+      <div class="sh-title">Interactive <em>Quiz</em></div>
+      <div class="sh-sub">Pick a subject and test your UCE knowledge.</div>
+    </div>
+    <div class="quiz-subject-select" id="quizSubjectSelect"></div>
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-q-label" id="quizQLabel">Question 1 of 5</div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:20%"></div></div>
+      </div>
+      <div class="quiz-question" id="quizQuestion">Select a subject above to begin.</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-nav">
+        <span style="font-size:.8rem;color:var(--muted)" id="quizScoreDisplay">Score: 0</span>
+        <button class="btn-primary" id="quizNextBtn" style="display:none;padding:.55rem 1.3rem;font-size:.85rem" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+    <div class="badge-showcase">
+      <div class="badge-showcase-title">🏅 Your Badges</div>
+      <div class="badges-row" id="badgesRow">
+        <div class="badge-item" id="badge-first"><div class="badge-icon">🎯</div><div class="badge-label">First Quiz</div></div>
+        <div class="badge-item" id="badge-perfect"><div class="badge-icon">🏆</div><div class="badge-label">Perfect</div></div>
+        <div class="badge-item" id="badge-distinction"><div class="badge-icon">⭐</div><div class="badge-label">Distinction</div></div>
+        <div class="badge-item" id="badge-credit"><div class="badge-icon">👍</div><div class="badge-label">Credit</div></div>
+        <div class="badge-item" id="badge-allsubjects"><div class="badge-icon">📚</div><div class="badge-label">All Subjs</div></div>
+        <div class="badge-item" id="badge-biologymaster"><div class="badge-icon">🧬</div><div class="badge-label">Bio Master</div></div>
+        <div class="badge-item" id="badge-mathsmaster"><div class="badge-icon">📐</div><div class="badge-label">Maths</div></div>
+        <div class="badge-item" id="badge-iremaster"><div class="badge-icon">☪️</div><div class="badge-label">IRE</div></div>
+      </div>
+    </div>
+    <div class="leaderboard-wrap">
+      <div class="leaderboard-title">🏅 Your Best Scores</div>
+      <div class="leaderboard-list" id="leaderboardList"></div>
+    </div>
+  </div>
+
+  <!-- ── TOOLS ── -->
+  <div class="screen" id="screen-tools">
+    <div class="sh">
+      <span class="sh-eyebrow">Study Tools</span>
+      <div class="sh-title">Your <em>Toolkit</em></div>
+    </div>
+
+    <div class="tools-nav" id="toolsNav">
+      <div class="tool-nav-item active-tool" onclick="selectTool(this,'formulas')">
+        <span class="tool-nav-icon">📐</span>
+        <div class="tool-nav-text"><div class="tool-nav-name">Formulas</div><div class="tool-nav-desc">Maths, Physics & Chem</div></div>
+      </div>
+      <div class="tool-nav-item" onclick="selectTool(this,'glossary')">
+        <span class="tool-nav-icon">📖</span>
+        <div class="tool-nav-text"><div class="tool-nav-name">Glossary</div><div class="tool-nav-desc">Key definitions</div></div>
+      </div>
+      <div class="tool-nav-item" onclick="selectTool(this,'checklist')">
+        <span class="tool-nav-icon">✅</span>
+        <div class="tool-nav-text"><div class="tool-nav-name">Checklist</div><div class="tool-nav-desc">Track your syllabus</div></div>
+      </div>
+      <div class="tool-nav-item" onclick="selectTool(this,'timetable')">
+        <span class="tool-nav-icon">📅</span>
+        <div class="tool-nav-text"><div class="tool-nav-name">Timetable</div><div class="tool-nav-desc">Weekly study plan</div></div>
+      </div>
+      <div class="tool-nav-item" onclick="selectTool(this,'essays')">
+        <span class="tool-nav-icon">✍️</span>
+        <div class="tool-nav-text"><div class="tool-nav-name">Essays</div><div class="tool-nav-desc">Model answers</div></div>
+      </div>
+      <div class="tool-nav-item" onclick="selectTool(this,'tips')">
+        <span class="tool-nav-icon">💡</span>
+        <div class="tool-nav-text"><div class="tool-nav-name">Exam Tips</div><div class="tool-nav-desc">Proven strategies</div></div>
+      </div>
+    </div>
+
+    <!-- FORMULAS PANEL -->
+    <div class="tool-panel active-tool" id="panel-formulas">
+      <div class="formula-tabs">
+        <button class="formula-tab active" data-ftab="maths" onclick="setFormulaTab(this,'maths')">📐 Maths</button>
+        <button class="formula-tab" data-ftab="physics" onclick="setFormulaTab(this,'physics')">⚡ Physics</button>
+        <button class="formula-tab" data-ftab="chemistry" onclick="setFormulaTab(this,'chemistry')">⚗️ Chem</button>
+      </div>
+      <div class="formula-panel show" id="ftab-maths">
+        <div class="formula-grid">
+          <div class="formula-card"><div class="formula-cat">Algebra</div><div class="formula-eq">x = (−b ± √(b²−4ac)) / 2a</div><div class="formula-name">Quadratic Formula</div></div>
+          <div class="formula-card"><div class="formula-cat">Algebra</div><div class="formula-eq">a² − b² = (a+b)(a−b)</div><div class="formula-name">Difference of Two Squares</div></div>
+          <div class="formula-card"><div class="formula-cat">Geometry</div><div class="formula-eq">A = πr²</div><div class="formula-name">Area of a Circle</div></div>
+          <div class="formula-card"><div class="formula-cat">Geometry</div><div class="formula-eq">C = 2πr</div><div class="formula-name">Circumference of a Circle</div></div>
+          <div class="formula-card"><div class="formula-cat">Geometry</div><div class="formula-eq">A = ½bh</div><div class="formula-name">Area of a Triangle</div></div>
+          <div class="formula-card"><div class="formula-cat">Trigonometry</div><div class="formula-eq">sin θ = O/H · cos θ = A/H · tan θ = O/A</div><div class="formula-name">SOHCAHTOA</div></div>
+          <div class="formula-card"><div class="formula-cat">Trigonometry</div><div class="formula-eq">sin²θ + cos²θ = 1</div><div class="formula-name">Pythagorean Identity</div></div>
+          <div class="formula-card"><div class="formula-cat">Statistics</div><div class="formula-eq">Mean = Σx / n</div><div class="formula-name">Arithmetic Mean</div></div>
+          <div class="formula-card"><div class="formula-cat">Coordinate Geometry</div><div class="formula-eq">m = (y₂−y₁) / (x₂−x₁)</div><div class="formula-name">Gradient of a Line</div></div>
+          <div class="formula-card"><div class="formula-cat">Coordinate Geometry</div><div class="formula-eq">y = mx + c</div><div class="formula-name">Equation of a Straight Line</div></div>
+          <div class="formula-card"><div class="formula-cat">Pythagoras</div><div class="formula-eq">a² + b² = c²</div><div class="formula-name">Pythagoras Theorem</div></div>
+          <div class="formula-card"><div class="formula-cat">Indices</div><div class="formula-eq">aᵐ × aⁿ = aᵐ⁺ⁿ · aᵐ ÷ aⁿ = aᵐ⁻ⁿ</div><div class="formula-name">Laws of Indices</div></div>
+        </div>
+      </div>
+      <div class="formula-panel" id="ftab-physics">
+        <div class="formula-grid">
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">F = ma</div><div class="formula-name">Newton's 2nd Law</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">v = u + at</div><div class="formula-name">Velocity-Time Equation</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">s = ut + ½at²</div><div class="formula-name">Displacement Equation</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">v² = u² + 2as</div><div class="formula-name">Velocity-Displacement</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">W = Fd</div><div class="formula-name">Work Done</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">P = W/t</div><div class="formula-name">Power</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">KE = ½mv²</div><div class="formula-name">Kinetic Energy</div></div>
+          <div class="formula-card"><div class="formula-cat">Mechanics</div><div class="formula-eq">PE = mgh</div><div class="formula-name">Potential Energy</div></div>
+          <div class="formula-card"><div class="formula-cat">Electricity</div><div class="formula-eq">V = IR</div><div class="formula-name">Ohm's Law</div></div>
+          <div class="formula-card"><div class="formula-cat">Electricity</div><div class="formula-eq">P = IV = I²R = V²/R</div><div class="formula-name">Electrical Power</div></div>
+          <div class="formula-card"><div class="formula-cat">Waves</div><div class="formula-eq">v = fλ</div><div class="formula-name">Wave Speed</div></div>
+          <div class="formula-card"><div class="formula-cat">Pressure</div><div class="formula-eq">P = F/A</div><div class="formula-name">Pressure</div></div>
+        </div>
+      </div>
+      <div class="formula-panel" id="ftab-chemistry">
+        <div class="formula-grid">
+          <div class="formula-card"><div class="formula-cat">Moles</div><div class="formula-eq">n = m / M</div><div class="formula-name">Moles = Mass ÷ Molar Mass</div></div>
+          <div class="formula-card"><div class="formula-cat">Moles</div><div class="formula-eq">n = V / 24 (at RTP)</div><div class="formula-name">Moles of a Gas</div></div>
+          <div class="formula-card"><div class="formula-cat">Concentration</div><div class="formula-eq">c = n / V</div><div class="formula-name">Concentration (mol/dm³)</div></div>
+          <div class="formula-card"><div class="formula-cat">Photosynthesis</div><div class="formula-eq">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</div><div class="formula-name">Photosynthesis Equation</div></div>
+          <div class="formula-card"><div class="formula-cat">Respiration</div><div class="formula-eq">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP</div><div class="formula-name">Aerobic Respiration</div></div>
+          <div class="formula-card"><div class="formula-cat">Acids & Bases</div><div class="formula-eq">Acid + Base → Salt + Water</div><div class="formula-name">Neutralisation</div></div>
+          <div class="formula-card"><div class="formula-cat">Acids & Metals</div><div class="formula-eq">Metal + Acid → Salt + H₂</div><div class="formula-name">Metal-Acid Reaction</div></div>
+          <div class="formula-card"><div class="formula-cat">Electrolysis</div><div class="formula-eq">Cathode: reduction · Anode: oxidation</div><div class="formula-name">Electrolysis Rules</div></div>
+          <div class="formula-card"><div class="formula-cat">% Composition</div><div class="formula-eq">% = (mass of element / molar mass) × 100</div><div class="formula-name">% by Mass</div></div>
+          <div class="formula-card"><div class="formula-cat">Energy</div><div class="formula-eq">ΔH = H(products) − H(reactants)</div><div class="formula-name">Enthalpy Change</div></div>
+          <div class="formula-card"><div class="formula-cat">Rates</div><div class="formula-eq">Rate = 1 / time</div><div class="formula-name">Rate of Reaction</div></div>
+          <div class="formula-card"><div class="formula-cat">Yield</div><div class="formula-eq">% yield = (actual / theoretical) × 100</div><div class="formula-name">Percentage Yield</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOSSARY PANEL -->
+    <div class="tool-panel" id="panel-glossary">
+      <input class="glossary-search" id="glossarySearch" type="text" placeholder="🔍 Search a term…" oninput="filterGlossary()"/>
+      <div class="glossary-tabs" id="glossaryTabs">
+        <button class="glossary-tab active" data-gtab="all" onclick="setGlossaryTab(this,'all')">All</button>
+        <button class="glossary-tab" data-gtab="Biology" onclick="setGlossaryTab(this,'Biology')">🧬 Bio</button>
+        <button class="glossary-tab" data-gtab="Chemistry" onclick="setGlossaryTab(this,'Chemistry')">⚗️ Chem</button>
+        <button class="glossary-tab" data-gtab="Physics" onclick="setGlossaryTab(this,'Physics')">⚡ Phys</button>
+        <button class="glossary-tab" data-gtab="Mathematics" onclick="setGlossaryTab(this,'Mathematics')">📐 Maths</button>
+        <button class="glossary-tab" data-gtab="English" onclick="setGlossaryTab(this,'English')">📖 Eng</button>
+        <button class="glossary-tab" data-gtab="Geography" onclick="setGlossaryTab(this,'Geography')">🌍 Geo</button>
+        <button class="glossary-tab" data-gtab="History" onclick="setGlossaryTab(this,'History')">📜 Hist</button>
+      </div>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </div>
+
+    <!-- CHECKLIST PANEL -->
+    <div class="tool-panel" id="panel-checklist">
+      <div class="checklist-subject-tabs" id="checklistTabs"></div>
+      <div class="checklist-progress-wrap">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill" id="checklistFill"></div></div>
+        <span class="checklist-pct" id="checklistPct">0% complete</span>
+      </div>
+      <div class="checklist-topics" id="checklistTopics"></div>
+      <button class="btn-outline" style="margin-top:1rem;font-size:.8rem;" onclick="clearChecklist()">🔄 Reset Progress</button>
+    </div>
+
+    <!-- TIMETABLE PANEL -->
+    <div class="tool-panel" id="panel-timetable">
+      <div class="tt-builder">
+        <div>
+          <h4>1. Choose your subjects</h4>
+          <div class="tt-subjects-check" style="margin-top:.6rem;">
+            <label class="tt-check-label selected"><input type="checkbox" value="Biology" checked/>🧬 Biology</label>
+            <label class="tt-check-label selected"><input type="checkbox" value="Chemistry" checked/>⚗️ Chemistry</label>
+            <label class="tt-check-label selected"><input type="checkbox" value="Physics" checked/>⚡ Physics</label>
+            <label class="tt-check-label selected"><input type="checkbox" value="Mathematics" checked/>📐 Mathematics</label>
+            <label class="tt-check-label"><input type="checkbox" value="English"/>📖 English</label>
+            <label class="tt-check-label"><input type="checkbox" value="Geography"/>🌍 Geography</label>
+            <label class="tt-check-label"><input type="checkbox" value="History"/>📜 History</label>
+            <label class="tt-check-label"><input type="checkbox" value="ICT"/>💻 ICT</label>
+            <label class="tt-check-label"><input type="checkbox" value="CRE"/>✝️ CRE</label>
+            <label class="tt-check-label"><input type="checkbox" value="IRE"/>☪️ IRE</label>
+          </div>
+        </div>
+        <div>
+          <h4>2. Set your daily study hours</h4>
+          <div class="tt-options" style="margin-top:.5rem;">
+            <select class="tt-select" id="ttHours">
+              <option value="2">2 hours/day</option>
+              <option value="3" selected>3 hours/day</option>
+              <option value="4">4 hours/day</option>
+              <option value="6">6 hours/day</option>
+            </select>
+            <select class="tt-select" id="ttFocus">
+              <option value="balanced">Balanced</option>
+              <option value="weak">Focus on weak subjects</option>
+              <option value="exam">Exam week mode</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="generateTimetable()">Generate My Timetable</button>
+        <div class="tt-output" id="ttOutput">
+          <table class="tt-table" id="ttTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESSAYS PANEL -->
+    <div class="tool-panel" id="panel-essays">
+      <div class="essays-tabs">
+        <button class="essay-tab active" data-efilter="all">All</button>
+        <button class="essay-tab" data-efilter="English">📖 English</button>
+        <button class="essay-tab" data-efilter="History">📜 History</button>
+        <button class="essay-tab" data-efilter="CRE">✝️ CRE</button>
+        <button class="essay-tab" data-efilter="IRE">☪️ IRE</button>
+        <button class="essay-tab" data-efilter="Geography">🌍 Geography</button>
+      </div>
+      <div class="essays-grid" id="essaysGrid"></div>
+    </div>
+
+    <!-- TIPS PANEL -->
+    <div class="tool-panel" id="panel-tips">
+      <div class="tips-list">
+        <div class="tip-card"><span class="tip-num">01</span><div><div class="tip-title">Understand the Syllabus</div><div class="tip-body">Know exactly which topics carry the most marks and plan your revision from the official UCE syllabus.</div></div></div>
+        <div class="tip-card"><span class="tip-num">02</span><div><div class="tip-title">Read Every Question Carefully</div><div class="tip-body">Underline command words like "explain", "describe", "calculate" — they tell you exactly what to do.</div></div></div>
+        <div class="tip-card"><span class="tip-num">03</span><div><div class="tip-title">Manage Your Time in the Hall</div><div class="tip-body">Allocate time per question before you start. Attempt every question — a partial answer earns marks.</div></div></div>
+        <div class="tip-card"><span class="tip-num">04</span><div><div class="tip-title">Show All Working in Maths & Science</div><div class="tip-body">Examiners award marks for method. Even a wrong answer earns marks if your working is correct.</div></div></div>
+        <div class="tip-card"><span class="tip-num">05</span><div><div class="tip-title">Use Scientific Vocabulary</div><div class="tip-body">In Biology, Chemistry and Physics, use precise terminology. Examiners reward correct definitions.</div></div></div>
+        <div class="tip-card"><span class="tip-num">06</span><div><div class="tip-title">Draw Clear, Labelled Diagrams</div><div class="tip-body">A well-labelled diagram earns more marks than a paragraph. Use a ruler for biology and physics.</div></div></div>
+        <div class="tip-card"><span class="tip-num">07</span><div><div class="tip-title">Structure Your Essay Answers</div><div class="tip-body">Clear introduction, body paragraphs with evidence, and a conclusion. Structure wins marks.</div></div></div>
+        <div class="tip-card"><span class="tip-num">08</span><div><div class="tip-title">Use the Pomodoro Method</div><div class="tip-body">Study in 45-minute focused blocks with 10-minute breaks. This technique boosts retention significantly.</div></div></div>
+        <div class="tip-card"><span class="tip-num">09</span><div><div class="tip-title">Stay Calm & Trust Your Preparation</div><div class="tip-body">Take three deep breaths when overwhelmed. You have prepared well. Anxiety channelled into focus is your superpower.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ASK GALANDI ── -->
+  <div class="screen galandi-screen" id="screen-galandi">
+    <div class="galandi-chat-header">
+      <div class="galandi-avatar">GI</div>
+      <div class="galandi-header-text">
+        <h4>Galandi Ibrahim</h4>
+        <p>GISH Founder · UCE Tutor · Always here to help</p>
+      </div>
+      <div class="galandi-status"></div>
+    </div>
+    <div class="galandi-messages" id="galandiMessages">
+      <div class="galandi-msg bot">Hey! 👋 I'm Galandi. Ask me anything about your UCE subjects — Biology, Chemistry, Maths, English, or any other. I'm here to help you succeed! 🎓</div>
+    </div>
+    <div class="galandi-suggestions">
+      <button class="galandi-sug" onclick="galandiSuggest(this)">How do I pass UCE?</button>
+      <button class="galandi-sug" onclick="galandiSuggest(this)">Explain photosynthesis</button>
+      <button class="galandi-sug" onclick="galandiSuggest(this)">Help me with quadratics</button>
+      <button class="galandi-sug" onclick="galandiSuggest(this)">How do I write an essay?</button>
+    </div>
+    <div class="galandi-input-row">
+      <input class="galandi-input" id="galandiInput" type="text" placeholder="Ask Galandi anything…" onkeydown="if(event.key==='Enter')galandiSend()"/>
+      <button class="galandi-send" onclick="galandiSend()">➤</button>
+    </div>
+  </div>
+
+  <!-- ── MORE ── -->
+  <div class="screen" id="screen-more">
+    <div class="donate-card">
+      <h3>❤️ Support GISH</h3>
+      <p>GISH is 100% free for every student in Uganda. Your donation — however small — keeps this platform alive and funds new content. Every shilling makes a difference.</p>
+      <div class="donate-btns">
+        <a href="https://wa.me/256708432789?text=Hi%20Galandi%2C%20I%20want%20to%20donate%20to%20support%20GISH%20%F0%9F%99%8F" class="btn-gold">❤️ Donate via WhatsApp</a>
+        <a href="tel:+256708432789" class="btn-outline-white">📞 Mobile Money</a>
+      </div>
+      <div class="donate-note">Mobile Money · +256 708 432 789</div>
+    </div>
+
+    <div class="sh" style="margin-bottom:1rem;">
+      <span class="sh-eyebrow">Get in Touch</span>
+      <div class="sh-title">Connect With <em>Galandi</em></div>
+    </div>
+
+    <div class="contact-cards">
+      <div class="contact-card"><div class="contact-icon">📱</div><div><div class="contact-label">Phone / WhatsApp</div><a href="tel:+256708432789" class="contact-value">+256 708 432 789</a></div></div>
+      <div class="contact-card"><div class="contact-icon">✉️</div><div><div class="contact-label">Email Address</div><a href="mailto:galandiibrahim133@gmail.com" class="contact-value">galandiibrahim133@gmail.com</a></div></div>
+      <div class="contact-card"><div class="contact-icon">🕐</div><div><div class="contact-label">Response Time</div><span class="contact-value">Usually within 24 hours</span></div></div>
+      <div class="contact-card"><div class="contact-icon">📍</div><div><div class="contact-label">Location</div><span class="contact-value">Bweyogerere, Kampala 🇺🇬</span></div></div>
+    </div>
+
+    <div class="about-box">
+      <h3>About Galandi Ibrahim</h3>
+      <p>Galandi Ibrahim is a passionate Senior Four student with an exceptional commitment to academic excellence and a genuine desire to uplift his peers. Driven by the belief that quality education should be accessible to every student regardless of background, Galandi created GISH to share carefully compiled study materials across all UCE subjects.</p>
+      <p>With a remarkable ability to break down complex concepts into clear, understandable language, Galandi has become a trusted academic resource among fellow students.</p>
+      <p>GISH stands as proof that one person with knowledge and a generous heart can make a meaningful difference in the lives of many.</p>
+    </div>
+
+    <div class="footer-note">
+      © 2026 <strong>Galandi Ibrahim</strong> · GISH — Galandi Ibrahim Study Hub<br/>
+      Designed with ❤️ for Senior Four students across Uganda
+    </div>
+  </div>
+
+</div><!-- /screens -->
+
+<!-- BOTTOM TAB BAR -->
+<nav class="tab-bar">
+  <button class="tab-item active" onclick="switchTab('home')" id="tab-home">
+    <span class="tab-icon">🏠</span>
+    <span class="tab-label">Home</span>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" onclick="switchTab('notes')" id="tab-notes">
+    <span class="tab-icon">📚</span>
+    <span class="tab-label">Notes</span>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" onclick="switchTab('quiz')" id="tab-quiz">
+    <span class="tab-icon">🧠</span>
+    <span class="tab-label">Quiz</span>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" onclick="switchTab('tools')" id="tab-tools">
+    <span class="tab-icon">🛠️</span>
+    <span class="tab-label">Tools</span>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" onclick="switchTab('galandi')" id="tab-galandi">
+    <span class="tab-icon">💬</span>
+    <span class="tab-label">Ask</span>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" onclick="switchTab('more')" id="tab-more">
+    <span class="tab-icon">⋯</span>
+    <span class="tab-label">More</span>
+    <div class="tab-dot"></div>
+  </button>
+</nav>
+
+<!-- ESSAY MODAL -->
+<div class="essay-modal" id="essayModal" onclick="if(event.target===this)closeEssay()">
+  <div class="essay-modal-box">
+    <div class="essay-modal-handle"></div>
+    <button class="essay-modal-close" onclick="closeEssay()">✕</button>
+    <div class="essay-modal-subject" id="essayModalSubject"></div>
+    <div class="essay-modal-title" id="essayModalTitle"></div>
+    <div class="essay-modal-body" id="essayModalBody"></div>
+  </div>
+</div>
+
+<!-- WHATSAPP BUBBLE -->
+<a href="https://wa.me/256708432789" class="wa-bubble" target="_blank" rel="noopener" title="Chat on WhatsApp">💬</a>
+
+<!-- ═══════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════ -->
+<script>
+/* ── LOADER ── */
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hide'),1900);
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+});
+
+/* ── TAB / SCREEN NAVIGATION ── */
+let currentTab='home';
+function switchTab(tab){
+  if(currentTab===tab)return;
+  document.getElementById('screen-'+currentTab).classList.remove('active');
+  document.getElementById('tab-'+currentTab).classList.remove('active');
+  currentTab=tab;
+  document.getElementById('screen-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  // Reset screen scroll to top
+  document.getElementById('screen-'+tab).scrollTop=0;
+}
+
+/* ── DARK MODE ── */
+const themeBtn=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('gish-theme')||'light';
+document.documentElement.setAttribute('data-theme',savedTheme);
+themeBtn.textContent=savedTheme==='dark'?'☀️':'🌙';
+themeBtn.addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  themeBtn.textContent=next==='dark'?'☀️':'🌙';
+  localStorage.setItem('gish-theme',next);
+});
+
+/* ── FONT SIZE ── */
+const fontSizes=['text-sm','text-md','text-lg','text-xl'];
+let fontIdx=parseInt(localStorage.getItem('gish-fontsize')||'1');
+document.body.classList.add(fontSizes[fontIdx]);
+function cycleFontSize(){
+  fontSizes.forEach(f=>document.body.classList.remove(f));
+  fontIdx=(fontIdx+1)%fontSizes.length;
+  document.body.classList.add(fontSizes[fontIdx]);
+  localStorage.setItem('gish-fontsize',fontIdx);
+}
+
+/* ── NOTE FILTER ── */
+function setNoteFilter(btn,filter){
+  document.querySelectorAll('.chip[data-nfilter]').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.note-card').forEach(card=>{
+    if(filter==='all')card.classList.remove('hidden');
+    else card.classList.toggle('hidden',card.dataset.ntype!==filter);
+  });
+}
+
+/* ── COUNTDOWN ── */
+function updateCountdown(){
+  const target=new Date('2026-10-12T08:00:00');
+  const now=new Date();
+  const diff=target-now;
+  if(diff<=0){
+    document.getElementById('countdownStrip').innerHTML='<span style="font-size:.8rem;color:#fff">UCE 2026 is underway — best of luck! 🍀</span>';
+    return;
+  }
+  document.getElementById('cd-days').textContent=String(Math.floor(diff/86400000)).padStart(2,'0');
+  document.getElementById('cd-hours').textContent=String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+  document.getElementById('cd-mins').textContent=String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+  document.getElementById('cd-secs').textContent=String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+}
+updateCountdown();setInterval(updateCountdown,1000);
+
+/* ── STREAK ── */
+function initStreak(){
+  const today=new Date().toDateString();
+  let streak=JSON.parse(localStorage.getItem('gish-streak')||'{"count":0,"lastVisit":"","history":[]}');
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  if(streak.lastVisit===today){}
+  else if(streak.lastVisit===yesterday){streak.count++;streak.lastVisit=today;streak.history.push(today);}
+  else{streak.count=1;streak.lastVisit=today;streak.history=[today];}
+  localStorage.setItem('gish-streak',JSON.stringify(streak));
+  document.getElementById('streakCount').textContent=streak.count;
+  const dots=document.getElementById('streakDots');
+  const last7=streak.history.slice(-7);
+  dots.innerHTML=Array.from({length:7},(_,i)=>{
+    const d=new Date(Date.now()-((6-i)*86400000)).toDateString();
+    return`<div class="streak-dot${last7.includes(d)?' active':''}"></div>`;
+  }).join('');
+}
+initStreak();
+
+/* ── TOOLS PANEL SWITCHER ── */
+function selectTool(navItem,panelId){
+  document.querySelectorAll('.tool-nav-item').forEach(n=>n.classList.remove('active-tool'));
+  document.querySelectorAll('.tool-panel').forEach(p=>p.classList.remove('active-tool'));
+  navItem.classList.add('active-tool');
+  document.getElementById('panel-'+panelId).classList.add('active-tool');
+  // Re-render glossary if switching to it
+  if(panelId==='glossary')renderGlossary(document.getElementById('glossarySearch').value);
+}
+
+/* ── FORMULA TABS ── */
+function setFormulaTab(btn,tab){
+  document.querySelectorAll('.formula-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.formula-panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('ftab-'+tab).classList.add('show');
+}
+
+/* ── QUIZ ENGINE ── */
+const QUIZDATA={
+  Biology:[
+    {q:"What organelle is responsible for producing ATP through cellular respiration?",opts:["Nucleus","Mitochondria","Ribosome","Chloroplast"],ans:1,exp:"Mitochondria are the powerhouses of the cell. They produce ATP through aerobic respiration, converting glucose and oxygen into energy."},
+    {q:"Which process do plants use to make food using sunlight?",opts:["Respiration","Transpiration","Photosynthesis","Osmosis"],ans:2,exp:"Photosynthesis occurs in the chloroplasts. Plants use sunlight, water and CO₂ to produce glucose and oxygen. Equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"},
+    {q:"What is the function of white blood cells?",opts:["Transport oxygen","Fight infections and diseases","Carry nutrients","Clot blood"],ans:1,exp:"White blood cells (leucocytes) fight infections by engulfing pathogens (phagocytosis) or producing antibodies."},
+    {q:"Which type of cell division produces gametes?",opts:["Mitosis","Binary fission","Meiosis","Budding"],ans:2,exp:"Meiosis produces four genetically different haploid cells (gametes) with half the chromosome number."},
+    {q:"What is osmosis?",opts:["Movement of solutes across a membrane","Movement of water from high to low concentration","Movement of water from low to high water potential","Active transport of ions"],ans:2,exp:"Osmosis is the movement of water molecules from high water potential to low water potential through a semi-permeable membrane."},
+  ],
+  Chemistry:[
+    {q:"What is the atomic number of Carbon?",opts:["4","6","8","12"],ans:1,exp:"Carbon has atomic number 6, meaning it has 6 protons. Its mass number is 12 and it has 4 outer electrons, allowing it to form 4 covalent bonds."},
+    {q:"Which type of bonding involves sharing of electrons?",opts:["Ionic","Metallic","Covalent","Hydrogen"],ans:2,exp:"Covalent bonding involves sharing of electron pairs between atoms. Examples: H₂O, CO₂, CH₄."},
+    {q:"What is the pH of a neutral substance?",opts:["0","7","14","1"],ans:1,exp:"A neutral substance has pH 7. Acids have pH below 7 and alkalis above 7."},
+    {q:"What gas is produced when zinc reacts with dilute hydrochloric acid?",opts:["Oxygen","Carbon dioxide","Hydrogen","Chlorine"],ans:2,exp:"Zinc + HCl → ZnCl₂ + H₂. Hydrogen gas is produced. Test with a lit splint — it burns with a squeaky pop."},
+    {q:"What is the formula for sulfuric acid?",opts:["HCl","HNO₃","H₂SO₄","H₃PO₄"],ans:2,exp:"Sulfuric acid is H₂SO₄. It is a strong, diprotic acid used in industry and car batteries."},
+  ],
+  Physics:[
+    {q:"What is the unit of electrical resistance?",opts:["Volt","Ampere","Ohm","Watt"],ans:2,exp:"The ohm (Ω) is the SI unit of resistance. Ohm's law: V = IR."},
+    {q:"What type of wave is sound?",opts:["Transverse","Electromagnetic","Longitudinal","Surface"],ans:2,exp:"Sound is a longitudinal wave. Particles vibrate parallel to the direction of travel. Sound requires a medium."},
+    {q:"What is the acceleration due to gravity on Earth?",opts:["9.8 m/s","9.8 m/s²","10 N/kg","Both B and C approximately"],ans:3,exp:"g ≈ 9.8 m/s² or ≈ 10 N/kg. Every second of free fall, speed increases by about 9.8 m/s."},
+    {q:"Which law states that force equals mass times acceleration?",opts:["Newton's 1st Law","Newton's 2nd Law","Newton's 3rd Law","Hooke's Law"],ans:1,exp:"Newton's Second Law: F = ma. Force (N) = mass (kg) × acceleration (m/s²)."},
+    {q:"What happens to the resistance of a metal when temperature increases?",opts:["Decreases","Stays the same","Increases","Becomes zero"],ans:2,exp:"Higher temperature causes metal atoms to vibrate more, hindering electron flow and increasing resistance."},
+  ],
+  Mathematics:[
+    {q:"What is the value of sin 30°?",opts:["√3/2","1/2","√2/2","1"],ans:1,exp:"sin 30° = 1/2 = 0.5. In a 30-60-90 triangle, the side opposite 30° is half the hypotenuse."},
+    {q:"Solve: 2x + 5 = 13",opts:["x = 4","x = 3","x = 9","x = 6"],ans:0,exp:"2x + 5 = 13 → 2x = 8 → x = 4. Always perform the same operation on both sides."},
+    {q:"What is the area of a circle with radius 7cm? (π ≈ 22/7)",opts:["44 cm²","154 cm²","22 cm²","314 cm²"],ans:1,exp:"Area = πr² = (22/7) × 49 = 154 cm²."},
+    {q:"What is the gradient of the line y = 3x - 2?",opts:["-2","3","1/3","6"],ans:1,exp:"In y = mx + c, m is the gradient. For y = 3x − 2, gradient = 3, y-intercept = −2."},
+    {q:"Factorise: x² - 9",opts:["(x-3)(x-3)","(x+9)(x-1)","(x+3)(x-3)","(x-9)(x+1)"],ans:2,exp:"Difference of two squares: a² − b² = (a+b)(a−b). So x² − 9 = (x+3)(x−3)."},
+  ],
+  English:[
+    {q:"Which figure of speech compares two things using 'like' or 'as'?",opts:["Metaphor","Simile","Personification","Hyperbole"],ans:1,exp:"A simile uses 'like' or 'as'. Example: 'He ran like the wind.' A metaphor is direct: 'He was the wind.'"},
+    {q:"What is the plural of 'phenomenon'?",opts:["Phenomenons","Phenomenas","Phenomena","Phenomen"],ans:2,exp:"'Phenomena' is the Greek plural. Other examples: criterion→criteria, datum→data."},
+    {q:"Which tense describes an action happening right now?",opts:["Simple past","Present perfect","Present continuous","Past perfect"],ans:2,exp:"Present continuous: 'I am studying.' Formed with: am/is/are + verb+ing."},
+    {q:"What is a conjunction?",opts:["A naming word","A word that joins clauses or sentences","A describing word","An action word"],ans:1,exp:"Conjunctions join words, phrases or clauses. FANBOYS: for, and, nor, but, or, yet, so."},
+    {q:"Which writing style is used in formal letters?",opts:["Narrative","Descriptive","Expository/Formal","Creative"],ans:2,exp:"Formal writing uses: formal salutation, no contractions, professional register and sign-off (Yours faithfully/sincerely)."},
+  ],
+  IRE:[
+    {q:"How many pillars of Islam are there?",opts:["4","6","5","7"],ans:2,exp:"Five Pillars: Shahada, Salah, Zakat, Sawm, and Hajj."},
+    {q:"In which month do Muslims fast from dawn to sunset?",opts:["Muharram","Sha'ban","Dhul Hijja","Ramadan"],ans:3,exp:"Muslims fast during Ramadan, the 9th month of the Islamic calendar."},
+    {q:"What is the holy book of Islam called?",opts:["Injil","Tawrat","Quran","Zabur"],ans:2,exp:"The Quran is the holy book of Islam, revealed to Prophet Muhammad (PBUH) through angel Jibril."},
+    {q:"What does 'Shahada' mean?",opts:["Prayer","Fasting","Declaration of faith","Pilgrimage"],ans:2,exp:"Shahada: 'There is no god but Allah, and Muhammad is His messenger.' The first Pillar of Islam."},
+    {q:"Which city contains the Kaaba?",opts:["Madinah","Jerusalem","Baghdad","Makkah"],ans:3,exp:"The Kaaba is in Makkah (Mecca), Saudi Arabia, inside the Masjid al-Haram mosque."},
+  ],
+};
+
+let currentSubject='Biology',currentQ=0,score=0,answered=false;
+
+function initQuizSubjects(){
+  const wrap=document.getElementById('quizSubjectSelect');
+  Object.keys(QUIZDATA).forEach((subj,i)=>{
+    const btn=document.createElement('button');
+    btn.className='qs-btn'+(i===0?' active':'');
+    btn.textContent=subj;
+    btn.onclick=()=>{
+      document.querySelectorAll('.qs-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSubject=subj;currentQ=0;score=0;answered=false;
+      initQuizCard();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderQuestion(){
+  const data=QUIZDATA[currentSubject];
+  if(currentQ>=data.length){showResult();return;}
+  const q=data[currentQ];
+  const total=data.length;
+  document.getElementById('quizQLabel').textContent=`Question ${currentQ+1} of ${total}`;
+  document.getElementById('quizProgressFill').style.width=((currentQ+1)/total*100)+'%';
+  document.getElementById('quizQuestion').textContent=q.q;
+  document.getElementById('quizOptions').innerHTML=q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQ(${i})">${o}</button>`).join('');
+  document.getElementById('quizFeedback').className='quiz-feedback';
+  document.getElementById('quizFeedback').innerHTML='';
+  document.getElementById('quizNextBtn').style.display='none';
+  document.getElementById('quizScoreDisplay').textContent=`Score: ${score}`;
+  answered=false;
+}
+
+function answerQ(idx){
+  if(answered)return;
+  answered=true;
+  const q=QUIZDATA[currentSubject][currentQ];
+  const btns=document.querySelectorAll('.quiz-opt');
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('quizFeedback');
+  if(idx===q.ans){score++;btns[idx].classList.add('correct');fb.className='quiz-feedback correct-fb show';fb.innerHTML='✅ <strong>Correct!</strong> '+q.exp;}
+  else{btns[idx].classList.add('wrong');btns[q.ans].classList.add('correct');fb.className='quiz-feedback wrong-fb show';fb.innerHTML='❌ <strong>Not quite.</strong> '+q.exp;}
+  document.getElementById('quizScoreDisplay').textContent=`Score: ${score}`;
+  document.getElementById('quizNextBtn').style.display='block';
+  currentQ++;
+}
+
+function nextQuestion(){renderQuestion();}
+
+function showResult(){
+  const total=QUIZDATA[currentSubject].length;
+  const pct=Math.round(score/total*100);
+  checkBadges(currentSubject,score,total);
+  saveScore(currentSubject,score,total);
+  let grade='';
+  if(pct>=80)grade='🏆 Excellent — Distinction level!';
+  else if(pct>=60)grade='👍 Good — Credit level. Keep pushing!';
+  else if(pct>=40)grade='📚 Pass — Review your weak areas.';
+  else grade='💪 Keep studying — you\'ll get there!';
+  document.getElementById('quizCard').innerHTML=`
+    <div class="quiz-result">
+      <div class="quiz-score">${score}/${total}</div>
+      <div class="quiz-score-label">${pct}% · ${currentSubject}</div>
+      <div class="quiz-grade">${grade}</div>
+      <button class="btn-primary" style="margin-top:1rem" onclick="currentQ=0;score=0;answered=false;initQuizCard()">Retry Quiz</button>
+    </div>`;
+}
+
+function initQuizCard(){
+  document.getElementById('quizCard').innerHTML=`
+    <div class="quiz-progress-wrap">
+      <div class="quiz-q-label" id="quizQLabel">Question 1 of 5</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:20%"></div></div>
+    </div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-nav">
+      <span style="font-size:.8rem;color:var(--muted)" id="quizScoreDisplay">Score: 0</span>
+      <button class="btn-primary" id="quizNextBtn" style="display:none;padding:.55rem 1.3rem;font-size:.85rem" onclick="nextQuestion()">Next →</button>
+    </div>`;
+  renderQuestion();
+}
+initQuizSubjects();
+
+/* ── BADGES ── */
+const BADGES_KEY='gish-badges';
+const quizzedSubjects=new Set();
+function loadBadges(){
+  const saved=JSON.parse(localStorage.getItem(BADGES_KEY)||'[]');
+  saved.forEach(b=>earnBadge(b,true));
+}
+function earnBadge(id,silent=false){
+  const el=document.getElementById('badge-'+id);
+  if(!el||el.classList.contains('earned'))return;
+  el.classList.add('earned');
+  const saved=JSON.parse(localStorage.getItem(BADGES_KEY)||'[]');
+  if(!saved.includes(id)){saved.push(id);localStorage.setItem(BADGES_KEY,JSON.stringify(saved));}
+  if(!silent){el.style.animation='none';setTimeout(()=>{el.style.animation='';},50);}
+}
+function checkBadges(subject,s,total){
+  const pct=Math.round(s/total*100);
+  earnBadge('first');quizzedSubjects.add(subject);
+  if(pct===100)earnBadge('perfect');
+  if(pct>=80)earnBadge('distinction');
+  if(pct>=60)earnBadge('credit');
+  if(quizzedSubjects.size>=Object.keys(QUIZDATA).length)earnBadge('allsubjects');
+  if(subject==='Biology'&&pct===100)earnBadge('biologymaster');
+  if(subject==='Mathematics'&&pct===100)earnBadge('mathsmaster');
+  if(subject==='IRE'&&pct===100)earnBadge('iremaster');
+}
+loadBadges();
+
+/* ── LEADERBOARD ── */
+const LB_KEY='gish-leaderboard';
+function saveScore(subject,s,total){
+  const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');
+  const pct=Math.round(s/total*100);
+  if(!lb[subject]||pct>lb[subject].pct){lb[subject]={score:s,total,pct};}
+  localStorage.setItem(LB_KEY,JSON.stringify(lb));
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');
+  const list=document.getElementById('leaderboardList');
+  const entries=Object.entries(lb).sort((a,b)=>b[1].pct-a[1].pct);
+  if(!entries.length){list.innerHTML='<div class="lb-empty">Complete a quiz to see your scores here!</div>';return;}
+  const medals=['gold','silver','bronze'];
+  list.innerHTML=entries.map(([subj,data],i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${medals[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="lb-subj">${subj}</div>
+      <div class="lb-score">${data.score}/${data.total}</div>
+      <div class="lb-pct">${data.pct}%</div>
+    </div>`).join('');
+}
+renderLeaderboard();
+
+/* ── GLOSSARY ── */
+const GLOSSARY=[
+  {subject:'Biology',term:'Osmosis',def:'The movement of water molecules from a region of high water potential to low water potential through a selectively permeable membrane.'},
+  {subject:'Biology',term:'Photosynthesis',def:'The process by which green plants use sunlight, water and carbon dioxide to produce glucose and oxygen. Occurs in chloroplasts.'},
+  {subject:'Biology',term:'Mitosis',def:'A type of cell division that produces two genetically identical daughter cells. Used in growth and repair.'},
+  {subject:'Biology',term:'Meiosis',def:'A type of cell division that produces four genetically different haploid gametes. Used in sexual reproduction.'},
+  {subject:'Biology',term:'Enzyme',def:'A biological catalyst that speeds up chemical reactions. Enzymes are proteins and are specific to their substrate.'},
+  {subject:'Biology',term:'DNA',def:'Deoxyribonucleic Acid. The molecule that carries genetic information in all living organisms. Found in the nucleus.'},
+  {subject:'Biology',term:'Transpiration',def:'The loss of water vapour from leaves through stomata. Drives the movement of water up the xylem.'},
+  {subject:'Chemistry',term:'Atom',def:'The smallest particle of an element that retains the chemical properties of that element. Made of protons, neutrons and electrons.'},
+  {subject:'Chemistry',term:'Covalent Bond',def:'A chemical bond formed by the sharing of electron pairs between atoms. Common in non-metal compounds.'},
+  {subject:'Chemistry',term:'Ionic Bond',def:'A chemical bond formed by the transfer of electrons from a metal to a non-metal, creating oppositely charged ions.'},
+  {subject:'Chemistry',term:'Oxidation',def:'The loss of electrons (or gain of oxygen) by a substance. Opposite of reduction. OIL RIG: Oxidation Is Loss.'},
+  {subject:'Chemistry',term:'Catalyst',def:'A substance that increases the rate of a chemical reaction without being used up itself.'},
+  {subject:'Physics',term:'Velocity',def:'The speed of an object in a given direction. A vector quantity measured in m/s. Unlike speed, direction matters.'},
+  {subject:'Physics',term:'Momentum',def:'The product of mass and velocity (p = mv). A vector quantity measured in kg⋅m/s. Conserved in collisions.'},
+  {subject:'Physics',term:'Resistance',def:'The opposition to the flow of electric current. Measured in ohms (Ω). R = V/I (Ohm\'s law).'},
+  {subject:'Physics',term:'Frequency',def:'The number of waves passing a point per second. Measured in hertz (Hz). Related to wavelength by: v = fλ.'},
+  {subject:'Mathematics',term:'Gradient',def:'The steepness of a line. Calculated as: (change in y) ÷ (change in x). Equal to m in y = mx + c.'},
+  {subject:'Mathematics',term:'Quadratic',def:'A polynomial equation of degree 2, written as ax² + bx + c = 0. Can be solved by factorisation or the quadratic formula.'},
+  {subject:'Mathematics',term:'Probability',def:'The likelihood of an event occurring. P(event) = number of favourable outcomes ÷ total outcomes. Range: 0 to 1.'},
+  {subject:'Mathematics',term:'Vector',def:'A quantity with both magnitude and direction. Examples: displacement, velocity, force.'},
+  {subject:'English',term:'Simile',def:'A figure of speech comparing two things using "like" or "as". Example: "He was as brave as a lion."'},
+  {subject:'English',term:'Metaphor',def:'A direct comparison of two unlike things without using "like" or "as". Example: "Life is a journey."'},
+  {subject:'English',term:'Personification',def:'Giving human qualities to non-human things. Example: "The wind whispered through the trees."'},
+  {subject:'English',term:'Alliteration',def:'Repetition of the same consonant sound at the start of closely connected words. Example: "Peter Piper picked a peck."'},
+  {subject:'English',term:'Thesis Statement',def:'A sentence in an essay\'s introduction that states the main argument or point of view to be developed.'},
+  {subject:'Geography',term:'Erosion',def:'The wearing away and removal of rock or soil by water, wind, ice or waves.'},
+  {subject:'Geography',term:'Weathering',def:'The breakdown of rocks in place by physical, chemical or biological processes. No movement involved.'},
+  {subject:'Geography',term:'Ecosystem',def:'A community of living organisms interacting with each other and their physical environment.'},
+  {subject:'Geography',term:'Urbanisation',def:'The process by which an increasing proportion of a population comes to live in towns and cities.'},
+  {subject:'History',term:'Colonialism',def:'The policy of extending authority over other peoples or territories, generally with the aim of economic dominance.'},
+  {subject:'History',term:'Nationalism',def:'A strong identification with one\'s own nation and support for its interests, especially independence from foreign control.'},
+  {subject:'History',term:'Imperialism',def:'A policy of extending a country\'s power through colonisation, military force, or other means.'},
+  {subject:'History',term:'Independence',def:'The state of being free from outside control and having the right to self-governance. Many African nations gained independence in the 1960s.'},
+];
+let currentGlossaryTab='all';
+function renderGlossary(filter=''){
+  const grid=document.getElementById('glossaryGrid');
+  const terms=GLOSSARY.filter(g=>{
+    const matchTab=currentGlossaryTab==='all'||g.subject===currentGlossaryTab;
+    const matchSearch=!filter||g.term.toLowerCase().includes(filter.toLowerCase())||g.def.toLowerCase().includes(filter.toLowerCase());
+    return matchTab&&matchSearch;
+  });
+  grid.innerHTML=terms.map(g=>`
+    <div class="glossary-card">
+      <div class="glossary-subject">${g.subject}</div>
+      <div class="glossary-term">${g.term}</div>
+      <div class="glossary-def">${g.def}</div>
+    </div>`).join('')||'<p style="color:var(--muted);font-size:.85rem;padding:.5rem 0;">No terms found.</p>';
+}
+function filterGlossary(){renderGlossary(document.getElementById('glossarySearch').value);}
+function setGlossaryTab(btn,tab){
+  document.querySelectorAll('.glossary-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentGlossaryTab=tab;
+  renderGlossary(document.getElementById('glossarySearch').value);
+}
+renderGlossary();
+
+/* ── CHECKLIST ── */
+const SYLLABUS={
+  Biology:['Cell Structure & Organisation','Nutrition in Plants','Nutrition in Animals','Respiration','Transport in Plants','Transport in Animals','Excretion & Homeostasis','Reproduction in Plants','Reproduction in Animals','Genetics & Heredity','Evolution & Natural Selection','Ecology & Environment'],
+  Chemistry:['Atomic Structure','Chemical Bonding','The Mole Concept','Acids, Bases & Salts','Oxidation & Reduction','Electrochemistry','Organic Chemistry','Rates of Reaction','Energy Changes','Industrial Chemistry','Environmental Chemistry'],
+  Physics:['Measurements & Units','Forces & Motion','Work, Energy & Power','Pressure','Heat & Temperature','Waves & Sound','Light & Optics','Electricity & Circuits','Magnetism','Electronics'],
+  Mathematics:['Sets & Probability','Algebra & Equations','Quadratic Equations','Coordinate Geometry','Trigonometry','Vectors','Statistics & Data','Mensuration','Sequences & Series','Matrices'],
+  English:['Essay Writing','Comprehension','Summary Writing','Grammar & Usage','Vocabulary','Letter Writing','Report Writing','Literary Devices','Oral Skills'],
+  Geography:['Map Reading & Scale','Weather & Climate','Vegetation & Soils','Population','Agriculture','Mining & Industry','Transport & Trade','East Africa Geography','World Geography'],
+  History:['Pre-Colonial East Africa','Colonial Period','Independence Movements','Post-Independence Africa','World War I','World War II','Cold War','Modern African States'],
+  ICT:['Computer Hardware','Software & OS','Networking & Internet','Word Processing','Spreadsheets','Databases','Programming Basics','Digital Safety'],
+};
+let currentChecklistSubject='Biology';
+function initChecklist(){
+  const tabs=document.getElementById('checklistTabs');
+  tabs.innerHTML=Object.keys(SYLLABUS).map((s,i)=>`<button class="checklist-tab${i===0?' active':''}" onclick="switchChecklist(this,'${s}')">${s}</button>`).join('');
+  renderChecklist();
+}
+function switchChecklist(btn,subj){
+  document.querySelectorAll('.checklist-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentChecklistSubject=subj;
+  renderChecklist();
+}
+function renderChecklist(){
+  const topics=SYLLABUS[currentChecklistSubject];
+  const saved=JSON.parse(localStorage.getItem('gish-checklist')||'{}');
+  const done=topics.filter(t=>saved[currentChecklistSubject+'::'+t]).length;
+  const pct=Math.round(done/topics.length*100);
+  document.getElementById('checklistFill').style.width=pct+'%';
+  document.getElementById('checklistPct').textContent=pct+'% ('+done+'/'+topics.length+')';
+  document.getElementById('checklistTopics').innerHTML=topics.map(t=>{
+    const key=currentChecklistSubject+'::'+t;
+    const isDone=saved[key];
+    return`<div class="checklist-item${isDone?' done':''}" onclick="toggleTopic('${key}',this)">
+      <div class="checklist-box">${isDone?'✓':''}</div>
+      <div class="checklist-topic-name">${t}</div>
+    </div>`;
+  }).join('');
+}
+function toggleTopic(key,el){
+  const saved=JSON.parse(localStorage.getItem('gish-checklist')||'{}');
+  saved[key]=!saved[key];
+  localStorage.setItem('gish-checklist',JSON.stringify(saved));
+  renderChecklist();
+}
+function clearChecklist(){
+  if(confirm('Reset all progress for all subjects?')){localStorage.removeItem('gish-checklist');renderChecklist();}
+}
+initChecklist();
+
+/* ── TIMETABLE ── */
+document.querySelectorAll('.tt-check-label').forEach(label=>{
+  label.addEventListener('click',()=>{
+    const cb=label.querySelector('input');
+    setTimeout(()=>label.classList.toggle('selected',cb.checked),0);
+  });
+});
+function generateTimetable(){
+  const subjects=[];
+  document.querySelectorAll('.tt-check-label input:checked').forEach(cb=>subjects.push(cb.value));
+  if(subjects.length===0){alert('Please select at least one subject!');return;}
+  const hours=parseInt(document.getElementById('ttHours').value);
+  const focus=document.getElementById('ttFocus').value;
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const slots=focus==='exam'?4:Math.ceil(hours/1.5);
+  let html=`<tr><th>Day</th>${Array.from({length:slots},(_,i)=>`<th>S${i+1}</th>`).join('')}</tr>`;
+  let subjectIdx=0;
+  days.forEach(day=>{
+    html+=`<tr><td><strong>${day.slice(0,3)}</strong></td>`;
+    if(day==='Sunday'){
+      html+=`<td colspan="${slots}" style="text-align:center;color:var(--muted);font-style:italic;font-size:.7rem;">Rest & Review 😴</td>`;
+    } else {
+      for(let s=0;s<slots;s++){
+        const subj=subjects[subjectIdx%subjects.length];subjectIdx++;
+        const icons={'Biology':'🧬','Chemistry':'⚗️','Physics':'⚡','Mathematics':'📐','English':'📖','Geography':'🌍','History':'📜','ICT':'💻','CRE':'✝️','IRE':'☪️'};
+        html+=`<td>${icons[subj]||'📝'} ${subj}</td>`;
+      }
+    }
+    html+='</tr>';
+  });
+  document.getElementById('ttTable').innerHTML=html;
+  document.getElementById('ttOutput').classList.add('show');
+}
+
+/* ── ESSAYS ── */
+const ESSAYS=[
+  {subject:'English',title:'The Importance of Education in Uganda',grade:'Distinction',tags:['Argumentative','Essay'],
+   preview:'A well-structured argument on why education is the foundation of national development…',
+   body:`<p>Education is the cornerstone of any nation's development, and Uganda is no exception. In a country where the majority of the population is young, investing in education is not merely an option — it is an urgent necessity.</p><p>Firstly, education equips individuals with knowledge and skills essential for economic productivity. A well-educated workforce attracts investment, drives innovation, and reduces poverty. Uganda's Vision 2040 recognises this, placing education at the heart of its development agenda.</p><p>Secondly, education promotes social equality. When every child, regardless of gender, ethnicity, or economic background, has access to quality learning, society becomes more just. The introduction of UPE and USE in Uganda has been a step in this direction.</p><p>Furthermore, education fosters civic awareness. Educated citizens are more likely to participate in democratic processes and hold leaders accountable.</p><p>In conclusion, education is not simply the transfer of knowledge — it is the transformation of society.</p><div class="examiner-note">📝 Examiner's Comment: Excellent structure with clear introduction, well-developed body paragraphs and a strong conclusion. Good use of evidence. Distinction awarded.</div>`},
+  {subject:'English',title:'A Letter to Your Headteacher Requesting a School Library',grade:'Credit',tags:['Formal Letter','Writing'],
+   preview:'A model formal letter demonstrating correct format, tone and persuasive content…',
+   body:`<p><strong>P.O. Box 145, Bweyogerere, Kampala.<br/>10th June 2026.</strong></p><p><strong>The Headteacher,<br/>St. Mary's College Kisubi, Kampala.</strong></p><p><strong>Dear Sir/Madam,<br/>RE: REQUEST FOR ESTABLISHMENT OF A SCHOOL LIBRARY</strong></p><p>I write on behalf of the Senior Four students to respectfully request the establishment of a dedicated school library. As we prepare for UCE examinations, access to a wide range of reference materials has become increasingly important.</p><p>Presently, students rely on a limited number of textbooks shared among large classes. A library would provide access to past papers, reference books, and quiet study space — all of which would significantly improve our academic performance.</p><p>We kindly request this matter be considered as a priority in the school's development plan.</p><p>Yours faithfully,<br/><strong>Galandi Ibrahim</strong><br/>Senior Four Representative.</p><div class="examiner-note">📝 Examiner's Comment: Correct letter format throughout. Formal register maintained. Persuasive content clearly organised. Credit level.</div>`},
+  {subject:'History',title:'The Causes of the First World War',grade:'Distinction',tags:['Essay','Causes & Effects'],
+   preview:'A comprehensive essay examining the long and short-term causes of WWI with African context…',
+   body:`<p>The First World War (1914–1918) was one of the most devastating conflicts in human history. Its causes were both long-term and immediate, involving complex political, economic, and social factors.</p><p>The long-term causes can be summarised using the acronym MAIN: Militarism, Alliance systems, Imperialism, and Nationalism. Two rival alliances — the Triple Alliance (Germany, Austria-Hungary, Italy) and Triple Entente (Britain, France, Russia) — meant any conflict could draw in the entire continent.</p><p>Imperialism created tensions as European powers competed for colonies in Africa and Asia. Nationalism destabilised the Austro-Hungarian Empire, making the Balkans the "powder keg of Europe."</p><p>The immediate cause was the assassination of Archduke Franz Ferdinand in Sarajevo on 28 June 1914, which triggered a chain of ultimatums and mobilisations.</p><p>In conclusion, while the assassination was the spark, the gunpowder had been building for years.</p><div class="examiner-note">📝 Examiner's Comment: Outstanding command of historical content. Excellent use of MAIN framework. Distinction awarded.</div>`},
+  {subject:'Geography',title:'Effects of Urbanisation in East Africa',grade:'Distinction',tags:['Essay','Human Geography'],
+   preview:'An analytical essay on urban growth impacts with reference to Kampala and Nairobi…',
+   body:`<p>Urbanisation — the movement of people from rural to urban areas — is one of the most significant demographic trends in East Africa. Cities like Kampala, Nairobi, and Dar es Salaam are growing rapidly.</p><p>On the positive side, urbanisation drives economic development. Cities are centres of commerce and innovation offering employment opportunities not available in rural areas.</p><p>However, rapid unplanned urbanisation creates serious problems. The growth of informal settlements such as Bwaise in Kampala and Kibera in Nairobi lack clean water, sanitation, and electricity.</p><p>Environmental degradation is another major concern. Urban expansion leads to deforestation, loss of wetlands, and increased pollution. Kampala's drainage wetlands have been significantly encroached upon, contributing to flooding.</p><p>In conclusion, urbanisation in East Africa is a double-edged sword requiring sustainable urban planning.</p><div class="examiner-note">📝 Examiner's Comment: Excellent balance of positive and negative effects. Good use of local examples. Distinction awarded.</div>`},
+  {subject:'CRE',title:'The Role of the Church in Modern Uganda',grade:'Credit',tags:['Essay','Modern Faith'],
+   preview:'A CRE essay examining the Church\'s contributions to education, health and social justice…',
+   body:`<p>The Christian Church has played a significant role in the development of modern Uganda. From its arrival in the 19th century to the present day, the Church has been involved in education, healthcare, and the promotion of social justice.</p><p>In education, the Church established some of Uganda's earliest and most prestigious schools. Institutions such as King's College Budo and St. Mary's College Kisubi were founded by missionaries and continue to produce the country's leaders.</p><p>In healthcare, missions established hospitals like Mengo Hospital in Kampala and Lacor Hospital in Gulu, saving countless lives.</p><p>Archbishop Janani Luwum, killed by Idi Amin's regime in 1977, is remembered as a martyr who stood for truth and justice.</p><p>In conclusion, the Church's contribution to Uganda's development is immense and multifaceted.</p><div class="examiner-note">📝 Examiner's Comment: Well-researched with strong local examples. Credit awarded.</div>`},
+  {subject:'IRE',title:'The Significance of Hajj in the Life of a Muslim',grade:'Distinction',tags:['Essay','Worship'],
+   preview:'An IRE essay on the spiritual, social and personal significance of the pilgrimage to Makkah…',
+   body:`<p>Hajj — the pilgrimage to Makkah — is the fifth Pillar of Islam, obligatory for every Muslim who is physically and financially able. Its significance extends beyond a physical journey; it is a profound spiritual, social, and personal experience.</p><p>Spiritually, Hajj represents the ultimate act of submission to Allah. Pilgrims dress in simple white garments (Ihram), symbolising equality before God. The rituals — Tawaf, Sa'i, and standing at Arafat — connect Muslims to the legacy of Prophet Ibrahim (AS).</p><p>Socially, Hajj brings together millions of Muslims from every nation, demonstrating the unity of the global Ummah.</p><p>On a personal level, Hajj is seen as a spiritual rebirth. A Muslim who completes Hajj sincerely is said to return free of sin.</p><p>In conclusion, Hajj is not merely a ritual — it is a journey of the soul.</p><div class="examiner-note">📝 Examiner's Comment: Exceptional essay. Outstanding depth, excellent structure, confident use of Islamic terminology. Distinction awarded with commendation.</div>`},
+];
+let currentEssayFilter='all';
+function renderEssays(){
+  const grid=document.getElementById('essaysGrid');
+  const filtered=currentEssayFilter==='all'?ESSAYS:ESSAYS.filter(e=>e.subject===currentEssayFilter);
+  grid.innerHTML=filtered.map((e,i)=>`
+    <div class="essay-card" onclick="openEssay(${ESSAYS.indexOf(e)})">
+      <div class="essay-subj">${e.subject}</div>
+      <div class="essay-title">${e.title}</div>
+      <div class="essay-meta"><span class="essay-tag">⭐ ${e.grade}</span>${e.tags.map(t=>`<span class="essay-tag">${t}</span>`).join('')}</div>
+      <div class="essay-preview">${e.preview}</div>
+    </div>`).join('');
+}
+function openEssay(idx){
+  const e=ESSAYS[idx];
+  document.getElementById('essayModalSubject').textContent=e.subject;
+  document.getElementById('essayModalTitle').textContent=e.title;
+  document.getElementById('essayModalBody').innerHTML=e.body;
+  document.getElementById('essayModal').classList.add('open');
+}
+function closeEssay(){document.getElementById('essayModal').classList.remove('open');}
+document.querySelectorAll('.essay-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.essay-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    currentEssayFilter=tab.dataset.efilter;
+    renderEssays();
+  });
+});
+renderEssays();
+
+/* ── ASK GALANDI ── */
+const GALANDI_SYS=`You are Galandi Ibrahim, a Senior Four student and founder of GISH (Galandi Ibrahim Study Hub) in Uganda. You are a warm, encouraging peer tutor who specialises in all UCE subjects: Biology, Chemistry, Physics, Mathematics, English, Geography, History, ICT, CRE, and IRE. You speak in a friendly, relatable way — like a smart older classmate, not a formal teacher. Use simple language, short sentences, and Ugandan/East African examples where relevant. When answering science questions include key equations or steps. Keep replies concise (3-5 sentences usually) but thorough when needed. Always be encouraging and positive. Never say you are an AI — you are Galandi.`;
+const galandiHistory=[];
+
+async function galandiSend(){
+  const input=document.getElementById('galandiInput');
+  const text=input.value.trim();
+  if(!text)return;
+  galandiAppend(text,'user');
+  input.value='';
+  galandiHistory.push({role:'user',content:text});
+  const thinking=galandiAppend('Galandi is typing…','bot thinking');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:GALANDI_SYS,messages:galandiHistory})
+    });
+    const data=await res.json();
+    const reply=data.content?.map(b=>b.text||'').join('')||'Sorry, I had a connection issue. Try again!';
+    thinking.className='galandi-msg bot';
+    thinking.textContent=reply;
+    galandiHistory.push({role:'assistant',content:reply});
+  }catch(e){
+    thinking.className='galandi-msg bot';
+    thinking.textContent='Connection issue — check your internet and try again.';
+  }
+  const msgs=document.getElementById('galandiMessages');
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function galandiAppend(text,type){
+  const msgs=document.getElementById('galandiMessages');
+  const div=document.createElement('div');
+  div.className='galandi-msg '+type;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+function galandiSuggest(btn){
+  document.getElementById('galandiInput').value=btn.textContent;
+  galandiSend();
+}
+</script>
+</body>
+</html>
